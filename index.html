@@ -3,707 +3,161 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#D5001C" />
   <title>RVR Studio — Tarjeta de Fidelidad</title>
   <style>
-    :root {
-      --bg: #F6F6F6;
-      --card: #FFFFFF;
-      --text: #111111;
-      --muted: #666666;
-      --border: #E5E5E5;
-      --red: #D5001C;
-      --red-dark: #A80016;
-      --red-soft: #FFF1F3;
-      --black: #111111;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 16px;
-    }
-
-    .app-container {
-      width: 100%;
-      max-width: 440px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      padding-bottom: 32px;
-    }
-
-    /* Encabezado minimalista con banda roja */
-    .brand-header {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
-    }
-
-    .brand-header::before {
-      content: "";
-      position: absolute;
-      top: -20px;
-      right: 32px;
-      width: 28px;
-      height: 165%;
-      background: var(--red);
-      transform: rotate(24deg);
-      opacity: 0.94;
-      pointer-events: none;
-    }
-
-    .brand-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      z-index: 1;
-    }
-
-    .logo-trigger {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      background: var(--black);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      user-select: none;
-      flex-shrink: 0;
-    }
-
-    .brand-title h1 {
-      font-size: 1.22rem;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      line-height: 1.1;
-    }
-
-    .brand-title p {
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-weight: 600;
-      margin-top: 2px;
-    }
-
-    /* Tarjetas base */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* Pantalla de ingreso privado del cliente */
-    .login-box h2 {
-      font-size: 1.15rem;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-
-    .login-box p {
-      font-size: 0.88rem;
-      color: var(--muted);
-      line-height: 1.4;
-      margin-bottom: 16px;
-    }
-
-    .input-group {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    input[type="text"],
-    input[type="password"],
-    input[type="tel"],
-    input[type="search"] {
-      width: 100%;
-      padding: 13px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-size: 1rem;
-      font-weight: 600;
-      outline: none;
-      background: #FAFAFA;
-      color: var(--text);
-      transition: border-color 0.2s;
-    }
-
-    input:focus {
-      border-color: var(--red);
-      background: #FFFFFF;
-    }
-
-    .btn {
-      width: 100%;
-      padding: 13px 16px;
-      border: none;
-      border-radius: 12px;
-      font-size: 0.95rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: transform 0.1s, opacity 0.2s;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary {
-      background: var(--red);
-      color: #FFFFFF;
-    }
-
-    .btn-dark {
-      background: var(--black);
-      color: #FFFFFF;
-    }
-
-    .btn-outline {
-      background: #FFFFFF;
-      color: var(--text);
-      border: 1.5px solid var(--border);
-    }
-
-    .btn-whatsapp {
-      background: #16A34A;
-      color: #FFFFFF;
-    }
-
-    .btn-sm {
-      padding: 9px 12px;
-      font-size: 0.82rem;
-      border-radius: 10px;
-    }
-
-    .error-msg {
-      color: var(--red);
-      font-size: 0.84rem;
-      font-weight: 700;
-      margin-top: 10px;
-      text-align: center;
-      line-height: 1.35;
-    }
-
-    .loading-box {
-      text-align: center;
-      padding: 28px 16px;
-      color: var(--muted);
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
-
-    .spinner {
-      width: 28px;
-      height: 28px;
-      border: 3px solid #E5E5E5;
-      border-top-color: var(--red);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin: 0 auto 12px;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* Vista Tarjeta de Fidelidad del Cliente */
-    .client-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 14px;
-    }
-
-    .client-name {
-      font-size: 1.25rem;
-      font-weight: 900;
-      line-height: 1.2;
-    }
-
-    .client-code-pill {
-      display: inline-block;
-      margin-top: 4px;
-      font-size: 0.75rem;
-      font-weight: 800;
-      background: #F0F0F0;
-      color: #333;
-      padding: 3px 9px;
-      border-radius: 999px;
-      letter-spacing: 0.04em;
-    }
-
-    .cuts-counter {
-      text-align: right;
-    }
-
-    .cuts-counter span {
-      display: block;
-      font-size: 1.55rem;
-      font-weight: 900;
-      color: var(--red);
-      line-height: 1;
-    }
-
-    .cuts-counter small {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-
-    /* Barra de progreso */
-    .progress-wrap {
-      background: #EFEFEF;
-      height: 8px;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 8px;
-    }
-
-    .progress-bar {
-      height: 100%;
-      background: linear-gradient(90deg, var(--black), var(--red));
-      width: 0%;
-      transition: width 0.4s ease;
-    }
-
-    .next-goal-text {
-      font-size: 0.83rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 16px;
-    }
-
-    .next-goal-text strong {
-      color: var(--red);
-    }
-
-    /* Banner Premio Activo */
-    .reward-alert {
-      background: var(--red-soft);
-      border: 1.5px solid var(--red);
-      border-radius: 14px;
-      padding: 13px 14px;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .reward-alert-text strong {
-      display: block;
-      color: var(--red);
-      font-size: 0.92rem;
-      font-weight: 900;
-    }
-
-    .reward-alert-text span {
-      font-size: 0.8rem;
-      color: #333;
-      font-weight: 600;
-    }
-
-    /* Título sección Mis sellos */
-    .my-stamps-header {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.82rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text);
-      margin-bottom: 10px;
-    }
-
-    .my-stamps-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--red);
-      display: inline-block;
-    }
-
-    /* Grilla de 10 sellos interactiva */
-    .stamps-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .stamp-slot {
-      aspect-ratio: 1 / 1;
-      border-radius: 14px;
-      border: 2px dashed #D4D4D4;
-      background: #FAFAFA;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      cursor: pointer;
-      transition: transform 0.15s, border-color 0.2s, background 0.2s;
-      user-select: none;
-    }
-
-    .stamp-slot:active {
-      transform: scale(0.93);
-    }
-
-    .stamp-slot.milestone {
-      border-color: #F59E0B;
-      background: #FFFBEB;
-    }
-
-    .stamp-slot.stamped {
-      border: 2px solid var(--red);
-      background: var(--red);
-      color: #FFFFFF;
-      box-shadow: 0 4px 10px rgba(213, 0, 28, 0.25);
-    }
-
-    .stamp-slot.stamped.milestone {
-      background: var(--black);
-      border-color: var(--black);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
-    }
-
-    .stamp-num {
-      font-size: 0.88rem;
-      font-weight: 900;
-    }
-
-    .stamp-tag {
-      font-size: 0.62rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      margin-top: 2px;
-      padding: 1px 4px;
-      border-radius: 4px;
-    }
-
-    .stamp-slot:not(.stamped) .stamp-tag {
-      background: #FDE68A;
-      color: #92400E;
-    }
-
-    .stamp-slot.stamped .stamp-tag {
-      background: var(--red);
-      color: #FFFFFF;
-    }
-
-    /* Detalle interactivo al tocar un sello */
-    .stamp-inspector {
-      background: #F8F8F8;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 13px;
-      font-size: 0.83rem;
-      color: #222;
-      margin-bottom: 14px;
-      line-height: 1.35;
-    }
-
-    .stamp-inspector strong {
-      color: var(--red);
-    }
-
-    .client-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 6px;
-    }
-
-    .link-subtle {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 0.78rem;
-      font-weight: 600;
-      text-decoration: underline;
-      cursor: pointer;
-      margin-top: 6px;
-      align-self: center;
-    }
-
-    /* Panel Admin (oculto para clientes) */
-    .admin-header-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .admin-badge {
-      background: var(--red);
-      color: #fff;
-      font-size: 0.72rem;
-      font-weight: 900;
-      padding: 4px 10px;
-      border-radius: 999px;
-      text-transform: uppercase;
-    }
-
-    .admin-client-card {
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-top: 12px;
-      background: #FAFAFA;
-    }
-
-    .admin-client-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .admin-btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .redeem-chip-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-
-    .redeem-chip {
-      font-size: 0.75rem;
-      font-weight: 800;
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--red);
-      background: #FFF1F3;
-      color: var(--red);
-      cursor: pointer;
-    }
-
-    .redeem-chip.used {
-      background: #E5E5E5;
-      border-color: #CCCCCC;
-      color: #666666;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--black);
-      color: #FFFFFF;
-      padding: 11px 18px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      z-index: 999;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s;
-    }
-
-    .toast.show {
-      opacity: 1;
-    }
+    :root { --bg:#F6F6F6; --card:#FFF; --text:#111; --muted:#666; --border:#E5E5E5; --red:#D5001C; --soft:#FFF1F3; }
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; justify-content:center; padding:16px; }
+    .wrap { width:100%; max-width:440px; display:flex; flex-direction:column; gap:14px; padding-bottom:32px; }
+    .header { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:18px 20px; display:flex; align-items:center; gap:12px; position:relative; overflow:hidden; }
+    .header::before { content:""; position:absolute; top:-20px; right:30px; width:26px; height:165%; background:var(--red); transform:rotate(24deg); pointer-events:none; }
+    .logo { width:46px; height:46px; border-radius:12px; background:#111; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:1; flex-shrink:0; }
+    .title { z-index:1; }
+    .title h1 { font-size:1.2rem; font-weight:900; letter-spacing:.04em; text-transform:uppercase; }
+    .title p { font-size:.78rem; color:var(--muted); font-weight:600; margin-top:2px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:20px; box-shadow:0 4px 14px rgba(0,0,0,.04); }
+    .hidden { display:none !important; }
+    h2 { font-size:1.15rem; font-weight:900; margin-bottom:6px; }
+    .sub { font-size:.86rem; color:var(--muted); line-height:1.4; margin-bottom:14px; }
+    .col { display:flex; flex-direction:column; gap:10px; }
+    input { width:100%; padding:13px 14px; border:1.5px solid var(--border); border-radius:12px; font-size:1rem; font-weight:600; background:#FAFAFA; outline:none; }
+    input:focus { border-color:var(--red); background:#FFF; }
+    .btn { width:100%; padding:13px 16px; border:none; border-radius:12px; font-size:.95rem; font-weight:800; cursor:pointer; text-align:center; }
+    .btn:active { transform:scale(.98); }
+    .btn-red { background:var(--red); color:#FFF; }
+    .btn-dark { background:#111; color:#FFF; }
+    .btn-out { background:#FFF; color:#111; border:1.5px solid var(--border); }
+    .btn-wa { background:#16A34A; color:#FFF; }
+    .btn-sm { padding:9px 12px; font-size:.82rem; border-radius:10px; }
+    .err { color:var(--red); font-size:.84rem; font-weight:700; margin-top:10px; text-align:center; }
+    .top-row { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+    .pill { display:inline-block; margin-top:4px; font-size:.75rem; font-weight:800; background:#F0F0F0; padding:3px 9px; border-radius:999px; }
+    .count { text-align:right; }
+    .count span { display:block; font-size:1.55rem; font-weight:900; color:var(--red); line-height:1; }
+    .count small { font-size:.7rem; font-weight:700; color:var(--muted); text-transform:uppercase; }
+    .bar-bg { background:#EFEFEF; height:8px; border-radius:999px; overflow:hidden; margin-bottom:8px; }
+    .bar-fill { height:100%; background:linear-gradient(90deg,#111,var(--red)); width:0%; transition:width .35s; }
+    .goal { font-size:.83rem; font-weight:700; color:var(--muted); margin-bottom:14px; }
+    .goal strong { color:var(--red); }
+    .alert { background:var(--soft); border:1.5px solid var(--red); border-radius:14px; padding:12px 14px; margin-bottom:14px; }
+    .alert strong { display:block; color:var(--red); font-size:.92rem; }
+    .alert span { font-size:.8rem; font-weight:600; }
+    .sec-lbl { display:flex; align-items:center; gap:7px; font-size:.8rem; font-weight:900; text-transform:uppercase; letter-spacing:.05em; margin-bottom:10px; }
+    .dot { width:8px; height:8px; border-radius:50%; background:var(--red); }
+    .grid { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:12px; }
+    .slot { aspect-ratio:1/1; border-radius:14px; border:2px dashed #D4D4D4; background:#FAFAFA; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; user-select:none; }
+    .slot.ms { border-color:#F59E0B; background:#FFFBEB; }
+    .slot.on { border:2px solid var(--red); background:var(--red); color:#FFF; }
+    .slot.on.ms { background:#111; border-color:#111; }
+    .slot b { font-size:.9rem; }
+    .slot span { font-size:.6rem; font-weight:800; margin-top:2px; padding:1px 4px; border-radius:4px; background:#FDE68A; color:#92400E; }
+    .slot.on span { background:var(--red); color:#FFF; }
+    .info { background:#F8F8F8; border:1px solid var(--border); border-radius:12px; padding:11px 13px; font-size:.83rem; margin-bottom:14px; }
+    .info strong { color:var(--red); }
+    .link { background:none; border:none; color:var(--muted); font-size:.78rem; font-weight:600; text-decoration:underline; cursor:pointer; margin-top:8px; align-self:center; }
+    .badge { background:var(--red); color:#FFF; font-size:.72rem; font-weight:900; padding:4px 10px; border-radius:999px; }
+    .item { border:1.5px solid var(--border); border-radius:14px; padding:14px; margin-top:12px; background:#FAFAFA; }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+    .chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+    .chip { font-size:.74rem; font-weight:800; padding:6px 9px; border-radius:8px; border:1px solid var(--red); background:var(--soft); color:var(--red); cursor:pointer; }
+    .chip.used { background:#E5E5E5; border-color:#CCC; color:#666; }
+    .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#111; color:#FFF; padding:10px 18px; border-radius:999px; font-size:.84rem; font-weight:700; opacity:0; pointer-events:none; transition:opacity .2s; z-index:99; }
+    .toast.show { opacity:1; }
   </style>
 </head>
 <body>
-  <div class="app-container">
-    <!-- Encabezado de marca (limpio, sin Club 14) -->
-    <header class="brand-header">
-      <div class="brand-left">
-        <div class="logo-trigger" id="logoSecretTrigger" title="RVR Studio">
-          <svg width="28" height="28" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 10H36C44.8366 10 52 17.1634 52 26C52 33.1 47.37 39.12 40.95 41.22L52 54H39.5L29.8 42H22V54H12V10ZM22 19V33H35.5C39.6421 33 43 29.866 43 26C43 22.134 39.6421 19 35.5 19H22Z" fill="#FFFFFF"/>
-            <path d="M10 48L54 14" stroke="#D5001C" stroke-width="5" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div class="brand-title">
-          <h1>RVR Studio</h1>
-          <p>Tarjeta de Fidelidad</p>
-        </div>
+  <div class="wrap">
+    <header class="header">
+      <div class="logo" id="logoTap" title="RVR Studio">
+        <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
+          <path d="M12 10H36C44.8 10 52 17.2 52 26C52 33.1 47.4 39.1 41 41.2L52 54H39.5L29.8 42H22V54H12V10ZM22 19V33H35.5C39.6 33 43 29.9 43 26C43 22.1 39.6 19 35.5 19H22Z" fill="#FFF"/>
+          <path d="M10 48L54 14" stroke="#D5001C" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="title">
+        <h1>RVR Studio</h1>
+        <p>Tarjeta de Fidelidad</p>
       </div>
     </header>
 
-    <!-- Pantalla de carga rápida (evita pantalla en blanco mientras conecta) -->
-    <section id="loadingView" class="card loading-box hidden">
-      <div class="spinner"></div>
-      <div id="loadingText">Cargando tarjeta...</div>
-    </section>
-
-    <!-- 1. PANTALLA INGRESO CLIENTE (visible por defecto al instante) -->
-    <section id="clientLoginView" class="card login-box">
+    <section id="vLogin" class="card">
       <h2>Ingresá a tu tarjeta</h2>
-      <p>Escribí el código personal que te pasamos en la barbería para ver tus sellos y descuentos.</p>
-      <div class="input-group">
-        <input type="text" id="clientCodeInput" placeholder="Ej: RVR-101" autocomplete="off" autocapitalize="characters" />
-        <button class="btn btn-primary" id="btnOpenClientCard">Ver mi tarjeta</button>
+      <p class="sub">Escribí el código personal que te pasamos en la barbería para ver tus sellos y descuentos.</p>
+      <div class="col">
+        <input type="text" id="inCode" placeholder="Ej: RVR-101" autocapitalize="characters" />
+        <button class="btn btn-red" id="btnOpen">Ver mi tarjeta</button>
       </div>
-      <div id="clientLoginError" class="error-msg hidden"></div>
+      <div id="errLogin" class="err hidden"></div>
     </section>
 
-    <!-- 2. PANTALLA TARJETA DEL CLIENTE (solo Mis sellos, 100% privada) -->
-    <section id="clientCardView" class="card hidden">
-      <div class="client-top">
+    <section id="vCard" class="card hidden">
+      <div class="top-row">
         <div>
-          <div class="client-name" id="displayClientName">Cliente</div>
-          <span class="client-code-pill" id="displayClientCode">RVR-000</span>
+          <h2 id="cName" style="margin:0;">Cliente</h2>
+          <span class="pill" id="cCode">RVR-000</span>
         </div>
-        <div class="cuts-counter">
-          <span id="displayCutsCount">0/10</span>
-          <small>Cortes</small>
-        </div>
+        <div class="count"><span id="cCount">0/10</span><small>Cortes</small></div>
       </div>
-
-      <div class="progress-wrap">
-        <div class="progress-bar" id="cutsProgressBar"></div>
+      <div class="bar-bg"><div class="bar-fill" id="cBar"></div></div>
+      <div class="goal" id="cGoal"></div>
+      <div id="cAlert" class="alert hidden">
+        <strong id="cAlertTitle"></strong>
+        <span>Mostrá esta pantalla al pagar tu corte.</span>
       </div>
-      <div class="next-goal-text" id="nextGoalText">Cargando progreso...</div>
-
-      <!-- Aviso si tiene un descuento disponible -->
-      <div id="activeRewardBanner" class="reward-alert hidden">
-        <div class="reward-alert-text">
-          <strong id="activeRewardTitle">¡Tenés un beneficio listo!</strong>
-          <span id="activeRewardDesc">Mostrá esta pantalla al pagar tu corte.</span>
-        </div>
-      </div>
-
-      <!-- Sección única: Mis sellos -->
-      <div class="my-stamps-header">
-        <span class="my-stamps-dot"></span>
-        <span>Mis sellos</span>
-      </div>
-
-      <!-- Grilla interactiva de 10 sellos -->
-      <div class="stamps-grid" id="stampsGrid"></div>
-
-      <!-- Caja interactiva de detalle al tocar cualquier sello -->
-      <div class="stamp-inspector" id="stampInspector">
-        Tocá cualquier casillero de arriba para ver el detalle de cada corte y sus descuentos.
-      </div>
-
-      <div class="client-actions">
-        <button class="btn btn-dark" id="btnBookTurn">Reservar próximo corte</button>
-        <button class="link-subtle" id="btnSwitchClient">Cambiar de código personal</button>
+      <div class="sec-lbl"><span class="dot"></span><span>Mis sellos</span></div>
+      <div class="grid" id="cGrid"></div>
+      <div class="info" id="cInfo">Tocá cualquier casillero de arriba para ver el detalle de cada corte.</div>
+      <div class="col">
+        <button class="btn btn-dark" id="btnBook">Reservar próximo corte</button>
+        <button class="link" id="btnSwitch">Cambiar de código personal</button>
       </div>
     </section>
 
-    <!-- 3. PANTALLA LOGIN ADMIN (solo accesible vía ?admin=1 o 5 toques al logo) -->
-    <section id="adminAuthView" class="card login-box hidden">
-      <div class="admin-header-bar">
-        <h2>Acceso Administración</h2>
-        <span class="admin-badge">Solo Jefe</span>
+    <section id="vAdminAuth" class="card hidden">
+      <div class="top-row" style="align-items:center;">
+        <h2 style="margin:0;">Acceso Administración</h2>
+        <span class="badge">Solo Jefe</span>
       </div>
-      <p id="adminAuthSubtitle">Iniciá sesión con tu cuenta de Google autorizada y tu PIN de seguridad.</p>
-
-      <div id="googleStepBox" class="input-group">
-        <button class="btn btn-dark" id="btnAdminGoogleLogin">Continuar con Google</button>
-        <button class="btn btn-outline btn-sm" id="btnBackToClientFromAuth">Volver a vista cliente</button>
+      <p class="sub" id="aSub">Iniciá sesión con tu cuenta de Google autorizada y tu PIN de 4 dígitos.</p>
+      <div id="boxGoogle" class="col">
+        <button class="btn btn-dark" id="btnGoogle">Continuar con Google</button>
+        <button class="btn btn-out btn-sm" id="btnBack">Volver a vista cliente</button>
       </div>
-
-      <div id="pinStepBox" class="input-group hidden" style="margin-top: 12px;">
-        <p id="adminEmailLabel" style="margin-bottom: 4px; font-weight: 700; color: #111;"></p>
-        <input type="password" id="adminPinInput" inputmode="numeric" maxlength="4" placeholder="PIN de 4 dígitos" />
-        <button class="btn btn-primary" id="btnVerifyPin">Entrar al panel</button>
+      <div id="boxPin" class="col hidden">
+        <p id="aEmail" style="font-size:.86rem;font-weight:700;"></p>
+        <input type="password" id="inPin" inputmode="numeric" maxlength="4" placeholder="PIN de 4 dígitos" />
+        <button class="btn btn-red" id="btnPin">Entrar al panel</button>
       </div>
-
-      <div id="adminAuthError" class="error-msg hidden"></div>
+      <div id="errAdmin" class="err hidden"></div>
     </section>
 
-    <!-- 4. PANEL DE ADMINISTRACIÓN (protegido) -->
-    <section id="adminPanelView" class="card hidden">
-      <div class="admin-header-bar">
-        <div>
-          <h2 style="font-size: 1.15rem; font-weight: 900;">Panel RVR Studio</h2>
-          <small style="color: var(--muted); font-weight: 600;">Gestión privada de clientes</small>
-        </div>
-        <button class="btn btn-outline btn-sm" style="width: auto;" id="btnAdminLogout">Salir</button>
+    <section id="vAdmin" class="card hidden">
+      <div class="top-row" style="align-items:center;">
+        <div><h2 style="margin:0;">Panel RVR Studio</h2><small style="color:var(--muted);font-weight:600;">Gestión de clientes</small></div>
+        <button class="btn btn-out btn-sm" style="width:auto;" id="btnLogout">Salir</button>
       </div>
-
-      <!-- Alta de nuevo cliente -->
-      <div style="background: #F8F8F8; padding: 14px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 16px;">
-        <div style="font-size: 0.82rem; font-weight: 800; text-transform: uppercase; margin-bottom: 8px; color: var(--red);">+ Nuevo Cliente</div>
-        <div class="input-group">
-          <input type="text" id="newClientName" placeholder="Nombre y apellido (ej: Mateo Pérez)" />
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-            <input type="text" id="newClientCode" placeholder="Código (ej: RVR-101)" autocapitalize="characters" />
-            <input type="tel" id="newClientPhone" placeholder="WhatsApp (opcional)" />
+      <div style="background:#F8F8F8;padding:13px;border-radius:14px;border:1px solid var(--border);margin-bottom:14px;">
+        <div style="font-size:.78rem;font-weight:900;color:var(--red);margin-bottom:8px;">+ NUEVO CLIENTE</div>
+        <div class="col">
+          <input type="text" id="nName" placeholder="Nombre y apellido" />
+          <div class="row2" style="margin-top:0;">
+            <input type="text" id="nCode" placeholder="Código (ej: RVR-101)" autocapitalize="characters" />
+            <input type="tel" id="nPhone" placeholder="WhatsApp (opcional)" />
           </div>
-          <button class="btn btn-primary btn-sm" id="btnCreateClient">Crear tarjeta</button>
+          <button class="btn btn-red btn-sm" id="btnCreate">Crear tarjeta</button>
         </div>
       </div>
-
-      <!-- Buscador interno solo para el jefe -->
-      <input type="search" id="adminSearchInput" placeholder="Buscar cliente por nombre o código..." />
-      <div id="adminClientsList"></div>
+      <input type="search" id="aSearch" placeholder="Buscar cliente por nombre o código..." />
+      <div id="aList"></div>
     </section>
   </div>
-
   <div class="toast" id="toast"></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signInWithRedirect,
-      getRedirectResult,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      updateDoc,
-      deleteDoc,
-      collection,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-    // Configuración de tu proyecto Firebase rvr-studio-b6e0d
     const firebaseConfig = {
       apiKey: "AIzaSyACAfmIFjB0T13FC-ZBOyMNUukAD5PnE7U",
       authDomain: "rvr-studio-b6e0d.firebaseapp.com",
@@ -712,52 +166,262 @@
       messagingSenderId: "252938942067",
       appId: "1:252938942067:web:ce8768b145b6d575cd5c06"
     };
+    const WA_BARBER = "5493489660210";
 
-    // Tu WhatsApp de RVR Studio (Campana)
-    const WHATSAPP_BARBERIA = "5493489660210";
+    const $ = (id) => document.getElementById(id);
+    const show = (id) => { ["vLogin","vCard","vAdminAuth","vAdmin"].forEach(v => $(v).classList.add("hidden")); $(id).classList.remove("hidden"); };
+    const toast = (m) => { const t = $("toast"); t.textContent = m; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2500); };
+    const norm = (s) => (s || "").trim().toUpperCase().replace(/\s+/g, "-");
+    const baseUrl = () => window.location.origin + window.location.pathname;
+    const getStore = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+    const setStore = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+    const delStore = (k) => { try { localStorage.removeItem(k); } catch {} };
 
-    const views = {
-      loading: document.getElementById("loadingView"),
-      clientLogin: document.getElementById("clientLoginView"),
-      clientCard: document.getElementById("clientCardView"),
-      adminAuth: document.getElementById("adminAuthView"),
-      adminPanel: document.getElementById("adminPanelView")
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    let curClient = null, unsubClient = null, unsubAdmin = null, allClients = [], adminCfg = null;
+
+    let taps = 0, tapT = null;
+    $("logoTap").onclick = () => {
+      taps++; clearTimeout(tapT);
+      tapT = setTimeout(() => taps = 0, 1500);
+      if (taps >= 5) { taps = 0; show("vAdminAuth"); $("errAdmin").classList.add("hidden"); }
     };
 
-    function switchView(viewName) {
-      Object.values(views).forEach((el) => el.classList.add("hidden"));
-      if (views[viewName]) {
-        views[viewName].classList.remove("hidden");
-      }
+    const params = new URLSearchParams(window.location.search);
+    const isAdmin = params.get("admin") === "1" || params.get("jefe") === "1";
+    const urlCode = norm(params.get("c") || params.get("id"));
+    const savedCode = norm(getStore("rvr_client_code"));
+
+    if (isAdmin) {
+      show("vAdminAuth");
+    } else if (urlCode || savedCode) {
+      loadClient(urlCode || savedCode);
+    } else {
+      show("vLogin");
     }
 
-    // Almacenamiento seguro (no se tilda en navegadores internos de Instagram/WhatsApp)
-    function safeGetStorage(key) {
+    if (sessionStorage.getItem("rvr_redir") === "1") {
+      sessionStorage.removeItem("rvr_redir");
+      show("vAdminAuth");
+      getRedirectResult(auth).then(r => { if (r?.user) checkAdmin(r.user); }).catch(e => {
+        $("errAdmin").textContent = "Error Google: " + e.message; $("errAdmin").classList.remove("hidden");
+      });
+    }
+
+    $("btnOpen").onclick = () => {
+      const c = norm($("inCode").value);
+      if (!c) { $("errLogin").textContent = "Ingresá tu código personal (ej: RVR-101)."; $("errLogin").classList.remove("hidden"); return; }
+      loadClient(c);
+    };
+
+    async function loadClient(code) {
+      $("errLogin").classList.add("hidden");
+      $("btnOpen").textContent = "Cargando...";
+      if (unsubClient) unsubClient();
       try {
-        return window.localStorage.getItem(key);
+        const ref = doc(db, "clients", code);
+        const snap = await getDoc(ref);
+        $("btnOpen").textContent = "Ver mi tarjeta";
+        if (!snap.exists()) {
+          delStore("rvr_client_code"); show("vLogin");
+          $("errLogin").textContent = "No encontramos el código " + code + ". Verificalo con tu barbero.";
+          $("errLogin").classList.remove("hidden"); return;
+        }
+        setStore("rvr_client_code", code);
+        show("vCard");
+        unsubClient = onSnapshot(ref, (d) => {
+          if (!d.exists()) { delStore("rvr_client_code"); show("vLogin"); return; }
+          curClient = { id: d.id, ...d.data() };
+          renderCard();
+        });
       } catch (e) {
-        return null;
+        $("btnOpen").textContent = "Ver mi tarjeta"; show("vLogin");
+        $("errLogin").textContent = "Error de conexión: " + e.message;
+        $("errLogin").classList.remove("hidden");
       }
     }
 
-    function safeSetStorage(key, val) {
+    function renderCard() {
+      const cuts = Math.max(0, Math.min(10, Number(curClient.cuts ?? curClient.stamps ?? 0) || 0));
+      const red = Array.isArray(curClient.redeemed) ? curClient.redeemed : [];
+      $("cName").textContent = curClient.name || "Cliente RVR";
+      $("cCode").textContent = curClient.id;
+      $("cCount").textContent = `${cuts}/10`;
+      $("cBar").style.width = `${cuts * 10}%`;
+
+      $("cGoal").innerHTML = cuts < 3 ? `Te faltan <strong>${3 - cuts} corte(s)</strong> para tu <strong>20% OFF</strong>.`
+        : cuts < 7 ? `Te faltan <strong>${7 - cuts} corte(s)</strong> para tu <strong>50% OFF</strong>.`
+        : cuts < 10 ? `Te faltan <strong>${10 - cuts} corte(s)</strong> para tu <strong>CORTE GRATIS</strong>.`
+        : `¡Completaste los 10 sellos! Tenés tu <strong>CORTE GRATIS</strong> listo.`;
+
+      const ms = [{ n:10, t:"¡Corte Gratis desbloqueado!" }, { n:7, t:"¡50% de descuento desbloqueado!" }, { n:3, t:"¡20% de descuento desbloqueado!" }];
+      const av = ms.find(m => cuts >= m.n && !red.includes(m.n));
+      if (av) { $("cAlertTitle").textContent = av.t; $("cAlert").classList.remove("hidden"); }
+      else { $("cAlert").classList.add("hidden"); }
+
+      const tags = { 3:"20% OFF", 7:"50% OFF", 10:"GRATIS" };
+      $("cGrid").innerHTML = "";
+      for (let i = 1; i <= 10; i++) {
+        const on = i <= cuts, tag = tags[i];
+        const div = document.createElement("div");
+        div.className = "slot" + (on ? " on" : "") + (tag ? " ms" : "");
+        div.innerHTML = `<b>${on ? "✓" : i}</b>${tag ? `<span>${tag}</span>` : ""}`;
+        div.onclick = () => {
+          $("cInfo").innerHTML = tag
+            ? (red.includes(i) ? `<strong>Corte #${i} (${tag}):</strong> Beneficio ya canjeado.`
+              : on ? `<strong>Corte #${i} (${tag}):</strong> ¡Desbloqueado! Mostrá tu tarjeta en RVR Studio.`
+              : `<strong>Corte #${i} (${tag}):</strong> Al llegar a este sello obtenés ${tag}.`)
+            : (on ? `<strong>Corte #${i}:</strong> Sello registrado en RVR Studio.` : `<strong>Corte #${i}:</strong> Casillero pendiente.`);
+        };
+        $("cGrid").appendChild(div);
+      }
+    }
+
+    $("btnBook").onclick = () => {
+      const msg = encodeURIComponent(`Hola Eze! Soy ${curClient?.name || ""} (código ${curClient?.id || ""}). Quiero reservar un turno en RVR Studio.`);
+      window.open(`https://wa.me/${WA_BARBER}?text=${msg}`, "_blank");
+    };
+
+    $("btnSwitch").onclick = () => {
+      if (unsubClient) unsubClient();
+      delStore("rvr_client_code"); curClient = null; $("inCode").value = ""; show("vLogin");
+    };
+
+    $("btnBack").onclick = () => { window.history.replaceState({}, "", baseUrl()); show("vLogin"); };
+
+    $("btnGoogle").onclick = async () => {
+      $("errAdmin").classList.add("hidden");
       try {
-        window.localStorage.setItem(key, val);
-      } catch (e) {}
-    }
+        const res = await signInWithPopup(auth, provider);
+        await checkAdmin(res.user);
+      } catch (e) {
+        if (e.code === "auth/popup-blocked") {
+          sessionStorage.setItem("rvr_redir", "1");
+          await signInWithRedirect(auth, provider);
+          return;
+        }
+        $("errAdmin").textContent = "Error al iniciar con Google: " + e.message;
+        $("errAdmin").classList.remove("hidden");
+      }
+    };
 
-    function safeRemoveStorage(key) {
+    async function checkAdmin(user) {
       try {
-        window.localStorage.removeItem(key);
-      } catch (e) {}
+        const snap = await getDoc(doc(db, "settings", "adminConfig"));
+        if (!snap.exists()) {
+          adminCfg = { first:true, user };
+          $("aSub").textContent = "Primera vez: elegí un PIN de 4 números para tu panel.";
+          $("aEmail").textContent = "Cuenta: " + user.email;
+          $("boxGoogle").classList.add("hidden"); $("boxPin").classList.remove("hidden");
+          return;
+        }
+        const cfg = snap.data();
+        if (cfg.adminUid !== user.uid && cfg.adminEmail !== user.email) {
+          await signOut(auth);
+          $("errAdmin").textContent = "Acceso denegado: esta cuenta no es administradora.";
+          $("errAdmin").classList.remove("hidden"); return;
+        }
+        adminCfg = { first:false, user, pin:cfg.pin };
+        $("aEmail").textContent = "Hola, " + user.email;
+        $("boxGoogle").classList.add("hidden"); $("boxPin").classList.remove("hidden");
+      } catch (e) {
+        $("errAdmin").textContent = "Error de permisos en Firebase: " + e.message;
+        $("errAdmin").classList.remove("hidden");
+      }
     }
 
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2600);
+    $("btnPin").onclick = async () => {
+      const p = $("inPin").value.trim();
+      if (!/^\d{4}$/.test(p)) { $("errAdmin").textContent = "Ingresá 4 números."; $("errAdmin").classList.remove("hidden"); return; }
+      if (adminCfg?.first) {
+        await setDoc(doc(db, "settings", "adminConfig"), { adminUid: adminCfg.user.uid, adminEmail: adminCfg.user.email, pin: p });
+        toast("Cuenta y PIN guardados"); enterAdmin(); return;
+      }
+      if (p !== adminCfg?.pin) { $("errAdmin").textContent = "PIN incorrecto."; $("errAdmin").classList.remove("hidden"); return; }
+      enterAdmin();
+    };
+
+    function enterAdmin() {
+      show("vAdmin");
+      if (unsubAdmin) unsubAdmin();
+      unsubAdmin = onSnapshot(collection(db, "clients"), (snap) => {
+        allClients = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (!$("nCode").value) {
+          const nums = allClients.map(c => parseInt(c.id.replace(/\D/g,""),10)).filter(n => !isNaN(n));
+          $("nCode").value = `RVR-${nums.length ? Math.max(...nums) + 1 : 101}`;
+        }
+        renderAdmin();
+      });
     }
 
-    function normalizeCode(raw) {
-      retur
+    $("btnCreate").onclick = async () => {
+      const name = $("nName").value.trim(), code = norm($("nCode").value), phone = $("nPhone").value.replace(/\D/g,"");
+      if (!name || !code) { toast("Completá nombre y código"); return; }
+      const ref = doc(db, "clients", code);
+      if ((await getDoc(ref)).exists()) { toast("Ese código ya existe"); return; }
+      await setDoc(ref, { name, code, phone, cuts:0, stamps:0, redeemed:[] });
+      $("nName").value = ""; $("nCode").value = ""; $("nPhone").value = "";
+      toast(`Tarjeta ${code} creada`);
+    };
+
+    $("aSearch").oninput = renderAdmin;
+
+    function renderAdmin() {
+      const q = $("aSearch").value.trim().toLowerCase();
+      const box = $("aList"); box.innerHTML = "";
+      const list = allClients.filter(c => (c.name||"").toLowerCase().includes(q) || c.id.toLowerCase().includes(q));
+      if (!list.length) { box.innerHTML = `<p class="sub" style="text-align:center;margin-top:14px;">Sin clientes todavía.</p>`; return; }
+      list.forEach(c => {
+        const cuts = Math.max(0, Math.min(10, Number(c.cuts ?? c.stamps ?? 0) || 0));
+        const red = Array.isArray(c.redeemed) ? c.redeemed : [];
+        const link = `${baseUrl()}?c=${encodeURIComponent(c.id)}`;
+        const el = document.createElement("div");
+        el.className = "item";
+        el.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div><strong>${c.name}</strong><div style="font-size:.78rem;color:var(--muted);font-weight:700;">Código: ${c.id}</div></div>
+            <div style="font-size:1.15rem;font-weight:900;color:var(--red);">${cuts}/10</div>
+          </div>
+          <div class="row2">
+            <button class="btn btn-red btn-sm" data-a="add">+1 Corte</button>
+            <button class="btn btn-out btn-sm" data-a="sub">-1 Corte</button>
+          </div>
+          <div class="chips">
+            ${[3,7,10].map(m => {
+              const l = m===3?"20% OFF":m===7?"50% OFF":"GRATIS", u = red.includes(m);
+              return `<button class="chip ${u?"used":""}" data-m="${m}">${u?`✓ ${l}`:`Canjear ${l}`}</button>`;
+            }).join("")}
+            <button class="chip" style="border-color:#111;color:#111;background:#FFF;" data-a="rst">Reiniciar 0/10</button>
+          </div>
+          <div class="row2">
+            <button class="btn btn-dark btn-sm" data-a="cpy">Copiar link</button>
+            <button class="btn btn-wa btn-sm" data-a="wa">WhatsApp</button>
+          </div>
+          <button class="link" style="display:block;margin:10px auto 0;" data-a="del">Eliminar</button>
+        `;
+        el.querySelector('[data-a="add"]').onclick = async () => { const n = Math.min(10, cuts+1); await updateDoc(doc(db,"clients",c.id),{cuts:n,stamps:n}); toast(`Sello sumado (${n}/10)`); };
+        el.querySelector('[data-a="sub"]').onclick = async () => { const n = Math.max(0, cuts-1); await updateDoc(doc(db,"clients",c.id),{cuts:n,stamps:n}); toast(`Sello restado (${n}/10)`); };
+        el.querySelectorAll("[data-m]").forEach(b => b.onclick = async () => {
+          const m = Number(b.dataset.m), nr = red.includes(m) ? red.filter(x=>x!==m) : [...red,m];
+          await updateDoc(doc(db,"clients",c.id),{redeemed:nr}); toast("Premio actualizado");
+        });
+        el.querySelector('[data-a="rst"]').onclick = async () => { if(confirm(`¿Reiniciar ${c.name} a 0/10?`)) { await updateDoc(doc(db,"clients",c.id),{cuts:0,stamps:0,redeemed:[]}); toast("Reiniciada"); } };
+        el.querySelector('[data-a="cpy"]').onclick = async () => { await navigator.clipboard.writeText(link); toast("Link privado copiado"); };
+        el.querySelector('[data-a="wa"]').onclick = () => {
+          const txt = encodeURIComponent(`¡Hola ${c.name}! Tu tarjeta personal de RVR Studio (${c.id}): ${link}`);
+          window.open(c.phone ? `https://wa.me/${c.phone}?text=${txt}` : `https://wa.me/?text=${txt}`, "_blank");
+        };
+        el.querySelector('[data-a="del"]').onclick = async () => { if(confirm(`¿Eliminar a ${c.name}?`)) { await deleteDoc(doc(db,"clients",c.id)); toast("Eliminado"); } };
+        box.appendChild(el);
+      });
+    }
+
+    $("btnLogout").onclick = async () => { await signOut(auth); window.location.href = baseUrl(); };
+  </script>
+</body>
+</html>
+
