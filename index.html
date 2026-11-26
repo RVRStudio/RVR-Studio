@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RVR STUDIO — Tarjeta de Fidelización</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --river-red: #D90416;
+      --river-dark-red: #9E000E;
+      --river-black: #111111;
+      --river-white: #FFFFFF;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F4F4F6;
+      color: #111111;
+      overflow-x: hidden;
+    }
+    .font-display {
+      font-family: 'Montserrat', sans-serif;
+    }
+    .rvr-title-shadow {
+      text-shadow: 2px 2px 0px var(--river-red), -1px -1px 0px #ffffff;
+    }
+    .river-sash {
+      background: linear-gradient(118deg, transparent 34%, #E30613 34.3%, #C80410 64.5%, transparent 64.8%);
+    }
+    .river-sash-soft {
+      background: linear-gradient(118deg, transparent 36%, rgba(227, 6, 19, 0.14) 36.3%, rgba(200, 4, 16, 0.14) 63.5%, transparent 63.8%);
+    }
+    @keyframes stampSlam {
+      0% { transform: scale(2.4) rotate(-26deg); opacity: 0; }
+      65% { transform: scale(0.92) rotate(-6deg); opacity: 1; }
+      85% { transform: scale(1.06) rotate(-4deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-5deg); opacity: 1; }
+    }
+    .stamp-animate {
+      animation: stampSlam 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .card-surface {
+      background-color: #FFFFFF;
+      box-shadow: 0 20px 45px -12px rgba(17, 17, 17, 0.18), 0 0 0 1px rgba(17, 17, 17, 0.06);
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #ccc; border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #999; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="sticky top-0 z-40 bg-[#111111] text-white border-b-2 border-[#E30613] shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center p-0.5 border-2 border-[#E30613] shrink-0 overflow-hidden">
+          <img src="image_3.png" alt="RVR Studio Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-cover rounded-full" />
+          <div class="hidden w-full h-full items-center justify-center font-display font-black text-xs text-[#E30613]">RVR</div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display font-black tracking-tight text-lg leading-none">RVR STUDIO</span>
+            <span id="dbStatusBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">
+              Conectando...
+            </span>
+          </div>
+          <p class="text-[11px] text-neutral-400">Club de Fidelidad • 10 Cortes = 1 Gratis</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="bg-neutral-900 p-1 rounded-xl border border-neutral-800 flex items-center">
+          <button id="btnRoleClient" onclick="switchRole('client')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-[#E30613] text-white shadow">
+            Cliente
+          </button>
+          <button id="btnRoleAdmin" onclick="switchRole('admin')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-neutral-300 hover:text-white">
+            Soy el Jefe
+          </button>
+        </div>
+        <button id="btnGoogleAuth" onclick="handleGoogleSignIn()" class="flex items-center gap-1.5 bg-white hover:bg-neutral-100 text-[#111111] text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.54-1.14 2.85-2.4 3.72v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.21z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          <span id="googleAuthLabel">Google</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="liveBanner" class="hidden bg-[#111111] text-white text-xs py-2 px-4 text-center border-b border-red-900/50">
+    <span id="liveBannerText"></span>
+  </div>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+    <div id="clientView" class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+      <div class="lg:col-span-5 space-y-4">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-neutral-200/80 space-y-4">
+          <div>
+            <h2 class="font-display font-extrabold text-base text-[#111111]">Tu Tarjeta Digital</h2>
+            <p class="text-xs text-neutral-500 mt-0.5">Entrá con tu código de cliente, WhatsApp o con Google para ver tus sellos en vivo.</p>
+          </div>
+
+          <div class="flex gap-2">
+            <input id="clientLookupInput" type="text" placeholder="Código (ej. RVR-101) o WhatsApp" class="flex-1 px-3.5 py-2.5 text-sm rounded-xl border border-neutral-300 focus:outline-none focus:border-[#E30613] uppercase font-semibold" onkeydown="if(event.key==='Enter') lookupClientCard()" />
+            <button onclick="lookupClientCard()" class="bg-[#111111] hover:bg-neutral-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition cursor-pointer">
+              Buscar
+            </button>
+          </div>
+
+          <div id="clientQuickListWrap" class="hidden">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-2">Tarjetas vinculadas</p>
+            <div id="clientQuickList" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="bg-neutral-50 rounded-xl p-3.5 border border-neutral-200/70 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span id="progressLabel">0 de 10 cortes sellados</span>
+              <span id="nextRewardBadge" class="text-[#E30613]">Próximo premio: 3.er corte (20% OFF)</span>
+            </div>
+            <div class="w-full h-2.5 bg-neutral-200 rounded-full overflow-hidden">
+              <div id="progressBarFill" class="h-full bg-gradient-to-r from-[#E30613] to-[#9E000E] transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 pt-1 text-[11px]">
+              <div id="milestone3" class="px-2 py-1.5 rounded-lg bg-white border border-neutral-200 text-center">
+                <span class="font-extrabold block text-[#111111]">Corte #3</span>
+                <span class="text-neutral-500">20% OFF</span>
+              </div>
+              <div id="milestone7" class="px-2 py-1.5 rounded-lg bg-white border border-neutral-200 text-center">
+                <span class="font-extrabold block text-[#111111]">Corte #7</span>
+                <span class="text-neutral-500">50% OFF</span>
+              </div>
+              <div id="milestone10" class="px-2 py-1.5 rounded-lg bg-white border border-neutral-200 text-center">
+                <span class="font-extrabold block text-[#111111]">Corte #10</span>
+                <span class="text-neutral-500">Corte Gratis</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="clientActiveBanner" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium flex items-center justify-between gap-2">
+            <span id="clientActiveBannerText"></span>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-bold shrink-0">EN VIVO</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-neutral-200/80">
+          <h3 class="font-display font-extrabold text-sm text-[#111111] mb-3">Historial de Visitas</h3>
+          <div id="clientHistoryList" class="space-y-2 max-h-56 overflow-y-auto custom-scroll text-xs">
+            <p class="text-neutral-400">Buscá o seleccioná una tarjeta para ver las fechas de tus cortes.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 flex flex-col items-center">
+        <div id="loyaltyCard" class="card-surface relative w-full max-w-[430px] rounded-3xl overflow-hidden select-none">
+          <div class="river-sash absolute inset-0 pointer-events-none z-0"></div>
+          <div class="river-sash-soft absolute inset-0 pointer-events-none z-0"></div>
+
+          <div class="relative z-10 p-6 sm:p-7">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="inline-block text-[10px] font-extrabold uppercase tracking-[0.2em] px-2.5 py-0.5 rounded bg-[#111111] text-white mb-1.5">
+                  Tarjeta Virtual • Solo Lectura
+                </span>
+                <h1 class="font-display font-black italic text-3xl sm:text-4xl tracking-tight text-[#111111] rvr-title-shadow leading-none">
+                  RVR STUDIO
+                </h1>
+                <p class="font-display font-bold text-[11px] tracking-[0.22em] uppercase text-[#111111] mt-1.5">
+                  TARJETA DE FIDELIZACIÓN
+                </p>
+              </div>
+              <div class="w-14 h-14 rounded-2xl bg-white/95 border-2 border-[#111111] shadow-md flex items-center justify-center p-1 shrink-0 overflow-hidden">
+                <img src="image_3.png" alt="RVR Studio" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-full object-contain" />
+                <span class="hidden font-display font-black text-sm text-[#E30613]">RVR</span>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t-2 border-b-2 border-[#111111] bg-white/85 backdrop-blur-[1px] px-3 py-2 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p id="cardClientName" class="font-display font-extrabold text-sm text-[#111111] truncate">INVITADO RVR</p>
+                <p id="cardClientMeta" class="text-[11px] text-neutral-600 font-medium truncate">Código: --- • 0 canjes realizados</p>
+              </div>
+              <span id="cardClientCodePill" class="font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg bg-[#111111] text-white shrink-0">
+                RVR-000
+              </span>
+            </div>
+
+            <div id="stampsGrid" class="mt-5 grid grid-cols-2 gap-x-6 gap-y-3.5 relative">
+              <div class="hidden sm:block absolute left-1/2 top-1 bottom-1 w-[1.5px] bg-[#111111]/25 -translate-x-1/2 pointer-events-none"></div>
+            </div>
+
+            <div class="mt-5 pt-3 border-t-2 border-[#111111] flex items-center justify-between text-[11px] font-bold text-[#111111] bg-white/80 px-2 py-1 rounded">
+              <span>#3: 20% OFF</span>
+              <span>#7: 50% OFF</span>
+              <span class="text-[#E30613] font-extrabold">#10: CORTE GRATIS</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-neutral-500 mt-3 text-center max-w-md">
+          Los sellos los aplica exclusivamente el barbero desde el panel de administración en tiempo real.
+        </p>
+      </div>
+    </div>
+
+    <div id="adminView" class="hidden space-y-6">
+      <div id="adminSetupBox" class="hidden max-w-lg mx-auto bg-white rounded-2xl p-6 shadow-md border border-neutral-200 space-y-5">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-[#E30613] text-white flex items-center justify-center font-display font-black text-lg">
+            RVR
+          </div>
+          <div>
+            <h2 class="font-display font-black text-lg text-[#111111]">Configurar Panel del Jefe</h2>
+            <p class="text-xs text-neutral-500">Protegé el sellado de tarjetas con tu cuenta de Google y un PIN de 4 dígitos.</p>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-neutral-50 border border-neutral-200 space-y-2">
+          <p class="text-xs font-bold text-[#111111]">1. Cuenta de Google del Jefe</p>
+          <div id="adminGoogleStatus" class="text-xs text-neutral-600">No iniciaste sesión con Google todavía.</div>
+          <button onclick="handleGoogleSignIn()" class="w-full py-2.5 px-4 rounded-xl bg-[#111111] hover:bg-neutral-800 text-white text-xs font-bold transition cursor-pointer">
+            Vincular mi cuenta de Google
+          </button>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-[#111111]">2. Creá tu PIN Maestro (4 dígitos)</label>
+          <input id="setupPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Ej. 1414" class="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-center font-mono text-lg tracking-[0.4em] font-bold focus:outline-none focus:border-[#E30613]" />
+        </div>
+
+        <button onclick="saveAdminSetup()" class="w-full py-3 rounded-xl bg-[#E30613] hover:bg-[#b80410] text-white font-display font-extrabold text-sm shadow transition cursor-pointer">
+          Activar Panel de Jefe
+        </button>
+      </div>
+
+      <div id="adminLoginBox" class="hidden max-w-md mx-auto bg-white rounded-2xl p-6 shadow-md border border-neutral-200 space-y-4">
+        <div class="text-center space-y-1">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-red-100 text-[#E30613] text-[10px] font-extrabold uppercase">Acceso Restringido</span>
+          <h2 class="font-display font-black text-xl text-[#111111]">Panel del Jefe — RVR Studio</h2>
+          <p class="text-xs text-neutral-500">Ingresá tu PIN de 4 dígitos para sellar cortes y gestionar clientes.</p>
+        </div>
+
+        <input id="loginPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-full px-4 py-3 rounded-xl border border-neutral-300 text-center font-mono text-2xl tracking-[0.5em] font-bold focus:outline-none focus:border-[#E30613]" onkeydown="if(event.key==='Enter') verifyAdminPin()" />
+
+        <button onclick="verifyAdminPin()" class="w-full py-3 rounded-xl bg-[#111111] hover:bg-neutral-800 text-white font-display font-extrabold text-sm transition cursor-pointer">
+          Entrar al Panel
+        </button>
+
+        <div id="adminGoogleHint" class="text-[11px] text-center text-neutral-500"></div>
+      </div>
+
+      <div id="adminDashboard" class="hidden space-y-6">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm">
+            <p class="text-[11px] font-bold text-neutral-400 uppercase">Clientes Activos</p>
+            <p id="statTotalClients" class="font-display font-black text-2xl text-[#111111] mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm">
+            <p class="text-[11px] font-bold text-neutral-400 uppercase">Sellos Colocados</p>
+            <p id="statTotalStamps" class="font-display font-black text-2xl text-[#E30613] mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm">
+            <p class="text-[11px] font-bold text-neutral-400 uppercase">Listos p/ Premio</p>
+            <p id="statReadyRewards" class="font-display font-black text-2xl text-amber-600 mt-1">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm">
+            <p class="text-[11px] font-bold text-neutral-400 uppercase">Cortes Gratis Dados</p>
+            <p id="statRedeemedTotal" class="font-display font-black text-2xl text-emerald-600 mt-1">0</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-5">
+            <div class="bg-white rounded-2xl p-5 border border-neutral-200 shadow-sm space-y-3">
+              <h3 class="font-display font-extrabold text-sm text-[#111111]">Nuevo Cliente</h3>
+              <input id="newClientName" type="text" placeholder="Nombre y apellido del cliente" class="w-full px-3.5 py-2 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-[#E30613]" />
+              <input id="newClientPhone" type="tel" placeholder="WhatsApp (ej. 3489123456)" class="w-full px-3.5 py-2 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-[#E30613]" />
+              <button onclick="createNewClient()" class="w-full py-2.5 rounded-xl bg-[#E30613] hover:bg-[#b80410] text-white font-display font-extrabold text-xs uppercase tracking-wider shadow transition cursor-pointer">
+                + Crear Tarjeta Virtual
+              </button>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-neutral-200 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display font-extrabold text-sm text-[#111111]">Clientes</h3>
+                <span id="adminClientsCountBadge" class="text-xs font-bold text-neutral-400">0</span>
+              </div>
+              <input id="adminSearchInput" type="text" oninput="renderAdminClientList()" placeholder="Buscar por nombre, código o WhatsApp..." class="w-full px-3.5 py-2 rounded-xl border border-neutral-300 text-xs focus:outline-none focus:border-[#E30613]" />
+              <div id="adminClientList" class="space-y-2 max-h-80 overflow-y-auto custom-scroll pr-1"></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-neutral-200 shadow-sm space-y-5">
+            <div id="adminNoClientSelected" class="py-12 text-center text-neutral-400 text-sm">
+              Seleccioná o creá un cliente para sellar visitas y enviar su enlace.
+            </div>
+
+            <div id="adminActiveClientPanel" class="hidden space-y-5">
+              <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-neutral-100">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 id="admClientName" class="font-display font-black text-xl text-[#111111]"></h3>
+                    <span id="admClientCode" class="font-mono text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-neutral-900 text-white"></span>
+                  </div>
+                  <p id="admClientMeta" class="text-xs text-neutral-500 mt-1"></p>
+                </div>
+                <div class="text-right">
+                  <span id="admClientVisitsBig" class="font-display font-black text-2xl text-[#E30613]">0/10</span>
+                  <p class="text-[10px] font-bold uppercase text-neutral-400">Visitas actuales</p>
+                </div>
+              </div>
+
+              <div id="admMilestoneAlert" class="hidden p-3.5 rounded-xl border text-xs font-bold"></div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <button id="btnStampVisit" onclick="stampVisitForSelected()" class="sm:col-span-2 py-3.5 px-4 rounded-xl bg-[#E30613] hover:bg-[#b80410] text-white font-display font-extrabold text-sm shadow-md transition cursor-pointer flex items-center justify-center gap-2">
+                  <span>Sellar Corte (+1)</span>
+                </button>
+                <button onclick="undoLastStamp()" class="py-3.5 px-3 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-800 font-bold text-xs transition cursor-pointer">
+                  Deshacer último
+                </button>
+              </div>
+
+              <button id="btnRedeemFreeCut" onclick="redeemFreeCut()" class="hidden w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-extrabold text-sm shadow transition cursor-pointer">
+                Canjear Corte Gratis y Empezar Nueva Tarjeta
+              </button>
+
+              <div class="p-4 rounded-xl bg-neutral-50 border border-neutral-200 space-y-2.5">
+                <p class="text-xs font-bold text-[#111111]">Enlace y Mensaje para el Cliente</p>
+                <div class="flex gap-2">
+                  <input id="admClientLinkInput" type="text" readonly class="flex-1 px-3 py-2 text-xs font-mono bg-white border border-neutral-300 rounded-lg text-neutral-700" />
+                  <button onclick="copyClientLink()" class="px-3 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-900 text-white text-xs font-bold cursor-pointer">
+                    Copiar Link
+                  </button>
+                </div>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button onclick="sendWhatsAppToClient()" class="flex-1 py-2.5 px-3 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold transition cursor-pointer">
+                    Enviar Tarjeta por WhatsApp
+                  </button>
+                  <button onclick="deleteSelectedClient()" class="py-2.5 px-3 rounded-xl bg-red-50 hover:bg-red-100 text-[#E30613] border border-red-200 text-xs font-bold transition cursor-pointer">
+                    Eliminar
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-neutral-400 mb-2">Historial de Cortes</h4>
+                <div id="admClientHistory" class="space-y-1.5 max-h-40 overflow-y-auto custom-scroll text-xs"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInAnonymously,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyACAfmIFjB0T13FC-ZBOyMNUukAD5PnE7U",
+      authDomain: "rvr-studio-b6e0d.firebaseapp.com",
+      projectId: "rvr-studio-b6e0d",
+      storageBucket: "rvr-studio-b6e0d.firebasestorage.app",
+      messagingSenderId: "252938942067",
+      appId: "1:252938942067:web:ce8768b145b6d575cd5c06",
+      measurementId: "G-W4HM93SCW3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    const APP_ID = "rvr-studio-fidelizacion";
+    const LOCAL_CLIENTS_KEY = "rvr_studio_clients_v1";
+    const LOCAL_ADMIN_KEY = "rvr_studio_admin_v1";
+    const LOCAL_SESSION_KEY = "rvr_studio_admin_unlocked";
+
+    const state = {
+      role: "client",
+      firebaseUser: null,
+      firestoreConnected: false,
+      clients: [],
+      selectedClientId: null,
+      adminConfig: null,
+      adminUnlocked: sessionStorage.getItem(LOCAL_SESSION_KEY) === "1",
+      previousStampsCount: null
+    };
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      const colors = {
+        info: "bg-[#111111] text-white border-neutral-700",
+        success: "bg-emerald-700 text-white border-emerald-500",
+        warn: "bg-amber-600 text-white border-amber-400",
+        error: "bg-[#E30613] text-white border-red-400"
+      };
+      el.className = `px-4 py-3 rounded-xl border shadow-lg text-xs font-bold transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(8px)";
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function setDbBadge(connected, labelText) {
+      const badge = document.getElementById("dbStatusBadge");
+      state.firestoreConnected = connected;
+      if (connected) {
+        badge.textContent = labelText || "Online • Sync";
+        badge.className = "text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40";
+      } else {
+        badge.textContent = labelText || "Modo Local";
+        badge.className = "text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40";
+      }
+    }
+
+    function readLocalClients() {
+      try {
+        const raw = localStorage.getItem(LOCAL_CLIENTS_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function writeLocalClients(list) {
+      try {
+        localStorage.setItem(LOCAL_CLIENTS_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
+    function readLocalAdmin() {
+      try {
+        const raw = localStorage.getItem(LOCAL_ADMIN_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function writeLocalAdmin(cfg) {
+      try {
+        localStorage.setItem(LOCAL_ADMIN_KEY, JSON.stringify(cfg));
+      } catch {}
+    }
+
+    function getClientsCollectionRef() {
+      return collection(db, "artifacts", APP_ID, "public", "data", "clients");
+    }
+
+    function getAdminDocRef() {
+      return doc(db, "artifacts", APP_ID, "public", "data", "config", "admin");
+    }
+
+    function launchRiverConfetti() {
+      if (typeof confetti !== "function") return;
+      confetti({
+        particleCount: 70,
+        spread: 65,
+        origin: { y: 0.65 },
+        colors: ["#E30613", "#FFFFFF", "#111111"]
+      });
+    }
+
+    function buildStampOverlayHTML(visitNumber, stampInfo) {
+      const dateStr = stampInfo?.date || "";
+      const isMilestone3 = visitNumber === 3;
+      const isMilestone7 = visitNumber === 7;
+      const isMilestone10 = visitNumber === 10;
+
+      let accentColor = "#E30613";
+      let badgeText = `VISITA #${visitNumber}`;
+      if (isMilestone3) badgeText = "20% OFF";
+      if (isMilestone7) badgeText = "50% OFF";
+      if (isMilestone10) {
+        accentColor = "#9E000E";
+        badgeText = "CORTE GRATIS";
+      }
+
+      return `
+        <div class="stamp-animate absolute inset-0 flex flex-col items-center justify-center rounded-full bg-white/92 border-2 border-[${accentColor}] shadow-md pointer-events-none p-1 text-center">
+          <div class="w-7 h-7 rounded-full overflow-hidden border border-[#111111]/20 bg-white flex items-center justify-center mb-0.5">
+            <img src="image_3.png" alt="Sello RVR" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" class="w-full h-full object-contain" />
+            <span class="hidden font-display font-black text-[9px] text-[#E30613]">RVR</span>
+          </div>
+          <span class="font-display font-black text-[9px] leading-none tracking-tight text-[${accentColor}] uppercase">${badgeText}</span>
+          ${dateStr ? `<span class="text-[8px] font-bold text-neutral-600 leading-tight mt-0.5">${dateStr}</span>` : ""}
+        </div>
+      `;
+    }
+
+    function renderCardSlots(client) {
+      const grid = document.getElementById("stampsGrid");
+      const divider = `<div class="hidden sm:block absolute left-1/2 top-1 bottom-1 w-[1.5px] bg-[#111111]/25 -translate-x-1/2 pointer-events-none"></div>`;
+      const stamps = Array.isArray(client?.stamps) ? client.stamps : [];
+      const stampedMap = new Map();
+      stamps.forEach((s, idx) => {
+        const num = s.visit || (idx + 1);
+        stampedMap.set(num, s);
+      });
+
+      const order = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+      const html = order.map((num) => {
+        const stamped = stampedMap.get(num);
+        const isStamped = Boolean(stamped);
+
+        let ringClass = "border-2 border-[#111111] bg-white/90 text-[#111111]";
+        let subLabel = "";
+
+        if (num === 3) {
+          ringClass = "border-[3px] border-double border-[#E30613] bg-white/95 text-[#111111] ring-2 ring-[#E30613]/30";
+          subLabel = `<span class="text-[9px] font-black tracking-wider text-[#E30613] uppercase mt-0.5">20% OFF</span>`;
+        } else if (num === 7) {
+          ringClass = "border-[3px] border-double border-[#E30613] bg-white/95 text-[#111111] ring-2 ring-[#E30613]/30";
+          subLabel = `<span class="text-[9px] font-black tracking-wider text-[#E30613] uppercase mt-0.5">50% OFF</span>`;
+        } else if (num === 10) {
+          ringClass = "border-4 border-[#E30613] bg-white text-[#111111] shadow-md";
+          subLabel = `<span class="text-[8px] font-black tracking-tight text-[#E30613] uppercase leading-none mt-0.5">CORTE GRATIS</span>`;
+        }
+
+        return `
+          <div class="flex items-center justify-center">
+            <button type="button" onclick="onClientSlotTap(${num})" class="relative w-20 h-20 sm:w-22 sm:h-22 rounded-full flex flex-col items-center justify-center transition transform ${ringClass} ${isStamped ? "scale-[1.02]" : "hover:scale-[1.02]"} cursor-pointer" aria-label="Casillero ${num}">
+              <span class="font-display font-extrabold text-xl leading-none">${num}</span>
+              ${subLabel}
+              ${isStamped ? buildStampOverlayHTML(num, stamped) : ""}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      grid.innerHTML = divider + html;
+    }
+
+    window.onClientSlotTap = function (num) {
+      if (state.role === "client") {
+        showToast("Solo el barbero puede sellar los cortes desde su panel.", "info");
+      }
+    };
+
+    function getActiveClientForView() {
+      if (state.selectedClientId) {
+        const found = state.clients.find((c) => c.id === state.selectedClientId);
+        if (found) return found;
+      }
+      if (state.firebaseUser && !state.firebaseUser.isAnonymous && state.firebaseUser.email) {
+        const byEmail = state.clients.find((c) => (c.googleEmail || "").toLowerCase() === state.firebaseUser.email.toLowerCase());
+        if (byEmail) return byEmail;
+      }
+      return state.clients[0] || {
+        id: "demo",
+        code: "RVR-000",
+        name: "INVITADO RVR",
+        phone: "",
+        stamps: [],
+        redeemedCount: 0,
+        history: []
+      };
+    }
+
+    function renderClientView() {
+      const client = getActiveClientForView();
+      const count = Array.isArray(client.stamps) ? client.stamps.length : 0;
+
+      if (state.previousStampsCount !== null && client.id === state.selectedClientId && count > state.previousStampsCount) {
+        const banner = document.getElementById("liveBanner");
+        const bannerText = document.getElementById("liveBannerText");
+        bannerText.textContent = `¡Nuevo sello aplicado! ${client.name} ahora tiene ${count} de 10 cortes.`;
+        banner.classList.remove("hidden");
+        launchRiverConfetti();
+        setTimeout(() => banner.classList.add("hidden"), 5000);
+      }
+      if (client.id === state.selectedClientId) {
+        state.previousStampsCount = count;
+      }
+
+      document.getElementById("cardClientName").textContent = (client.name || "INVITADO RVR").toUpperCase();
+      document.getElementById("cardClientCodePill").textContent = client.code || "RVR-000";
+      const redemptions = client.redeemedCount || 0;
+      document.getElementById("cardClientMeta").textContent =
+        `${client.phone ? "WA: " + client.phone + " • " : ""}${redemptions} ${redemptions === 1 ? "corte gratis canjeado" : "cortes gratis canjeados"}`;
+
+      renderCardSlots(client);
+
+      document.getElementById("progressLabel").textContent = `${count} de 10 cortes sellados`;
+      document.getElementById("progressBarFill").style.width = `${Math.min(100, count * 10)}%`;
+
+      let nextMsg = "Próximo premio: 3.er corte (20% OFF)";
+      if (count >= 10) nextMsg = "¡Tarjeta completa! Tenés tu Corte Gratis";
+      else if (count >= 7) nextMsg = `Faltan ${10 - count} para tu Corte Gratis`;
+      else if (count >= 3) nextMsg = "Próximo premio: 7.° corte (50% OFF)";
+      document.getElementById("nextRewardBadge").textContent = nextMsg;
+
+      const m3 = document.getElementById("milestone3");
+      const m7 = document.getElementById("milestone7");
+      const m10 = document.getElementById("milestone10");
+      m3.className = `px-2 py-1.5 rounded-lg border text-center ${count >= 3 ? "bg-red-50 border-[#E30613] text-[#E30613]" : "bg-white border-neutral-200 text-neutral-500"}`;
+      m7.className = `px-2 py-1.5 rounded-lg border text-center ${count >= 7 ? "bg-red-50 border-[#E30613] text-[#E30613]" : "bg-white border-neutral-200 text-neutral-500"}`;
+      m10.className = `px-2 py-1.5 rounded-lg border text-center ${count >= 10 ? "bg-emerald-50 border-emerald-600 text-emerald-700" : "bg-white border-neutral-200 text-neutral-500"}`;
+
+      const activeBanner = document.getElementById("clientActiveBanner");
+      if (client.id && client.id !== "demo") {
+        activeBanner.classList.remove("hidden");
+        document.getElementById("clientActiveBannerText").textContent =
+          `Viendo tarjeta de ${client.name} (${client.code})`;
+      } else {
+        activeBanner.classList.add("hidden");
+      }
+
+      const quickWrap = document.getElementById("clientQuickListWrap");
+      const quickList = document.getElementById("clientQuickList");
+      if (state.clients.length > 0) {
+        quickWrap.classList.remove("hidden");
+        quickList.innerHTML = state.clients.slice(0, 8).map((c) => {
+          const active = c.id === client.id;
+          return `<button onclick="selectClientById('${c.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${active ? "bg-[#111111] text-white border-[#111111]" : "bg-neutral-100 hover:bg-neutral-200 text-neutral-700 border-neutral-200"}">${c.code} • ${c.name.split(" ")[0]}</button>`;
+        }).join("");
+      } else {
+        quickWrap.classList.add("hidden");
+      }
+
+      const histEl = document.getElementById("clientHistoryList");
+      const history = Array.isArray(client.history) ? [...client.history].reverse() : [];
+      if (history.length === 0) {
+        histEl.innerHTML = `<p class="text-neutral-400">Todavía no hay movimientos registrados en esta tarjeta.</p>`;
+      } else {
+        histEl.innerHTML = history.map((item) => `
+          <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-neutral-50 border border-neutral-100">
+            <span class="font-bold text-[#111111]">${item.label || "Visita"}</span>
+            <span class="text-neutral-500">${item.date || ""}</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    window.selectClientById = function (id) {
+      state.selectedClientId = id;
+      state.previousStampsCount = null;
+      const found = state.clients.find((c) => c.id === id);
+      if (found) {
+        document.getElementById("clientLookupInput").value = found.code;
+      }
+      renderClientView();
+      renderAdminDashboard();
+    };
+
+    window.lookupClientCard = function () {
+      const q = (document.getElementById("clientLookupInput").value || "").trim().toLowerCase();
+      if (!q) {
+        showToast("Escribí tu código (ej. RVR-101) o número de WhatsApp.", "warn");
+        return;
+      }
+      const cleanPhone = q.replace(/\D/g, "");
+      const match = state.clients.find((c) => {
+        const codeMatch = (c.code || "").toLowerCase() === q || (c.code || "").toLowerCase().includes(q);
+        const nameMatch = (c.name || "").toLowerCase().includes(q);
+        const phoneMatch = cleanPhone.length >= 6 && (c.phone || "").replace(/\D/g, "").includes(cleanPhone);
+        return codeMatch || nameMatch || phoneMatch;
+      });
+      if (match) {
+        selectClientById(match.id);
+        showToast(`Tarjeta encontrada: ${match.name}`, "success");
+      } else {
+        showToast("No encontramos ninguna tarjeta con ese código o número.", "warn");
+      }
+    };
+
+    window.switchRole = function (role) {
+      state.role = role;
+      const btnClient = document.getElementById("btnRoleClient");
+      const btnAdmin = document.getElementById("btnRoleAdmin");
+      const clientView = document.getElementById("clientView");
+      const adminView = document.getElementById("adminView");
+
+      if (role === "client") {
+        btnClient.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition bg-[#E30613] text-white shadow cursor-pointer";
+        btnAdmin.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition text-neutral-300 hover:text-white cursor-pointer";
+        clientView.classList.remove("hidden");
+        adminView.classList.add("hidden");
+        renderClientView();
+      } else {
+        btnAdmin.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition bg-[#E30613] text-white shadow cursor-pointer";
+        btnClient.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition text-neutral-300 hover:text-white cursor-pointer";
+        clientView.classList.add("hidden");
+        adminView.classList.remove("hidden");
+        renderAdminGate();
+      }
+    };
+
+    function renderAdminGate() {
+      const setupBox = document.getElementById("adminSetupBox");
+      const loginBox = document.getElementById("adminLoginBox");
+      const dashBox = document.getElementById("adminDashboard");
+      const googleStatus = document.getElementById("adminGoogleStatus");
+      const googleHint = document.getElementById("adminGoogleHint");
+
+      if (state.firebaseUser && !state.firebaseUser.isAnonymous && state.firebaseUser.email) {
+        googleStatus.innerHTML = `<span class="text-emerald-700 font-bold">Conectado como:</span> ${state.firebaseUser.email}`;
+      } else {
+        googleStatus.textContent = "Podés vincular tu cuenta de Google ahora o configurar solo el PIN.";
+      }
+
+      if (!state.adminConfig || !state.adminConfig.pin) {
+        setupBox.classList.remove("hidden");
+        loginBox.classList.add("hidden");
+        dashBox.classList.add("hidden");
+        return;
+      }
+
+      if (!state.adminUnlocked) {
+        setupBox.classList.add("hidden");
+        loginBox.classList.remove("hidden");
+        dashBox.classList.add("hidden");
+        googleHint.textContent = state.adminConfig.ownerEmail
+          ? `Administrador registrado: ${state.adminConfig.ownerEmail}`
+          : "Ingresá el PIN de 4 dígitos que configuraste.";
+        return;
+      }
+
+      setupBox.classList.add("hidden");
+      loginBox.classList.add("hidden");
+      dashBox.classList.remove("hidden");
+      renderAdminDashboard();
+    }
+
+    window.saveAdminSetup = async function () {
+      const pin = (document.getElementById("setupPinInput").value || "").trim();
+      if (!/^\d{4}$/.test(pin)) {
+        showToast("El PIN debe tener exactamente 4 números.", "warn");
+        return;
+      }
+      const ownerEmail = (state.firebaseUser && !state.firebaseUser.isAnonymous) ? (state.firebaseUser.email || "") : "";
+      const payload = {
+        pin,
+        ownerEmail,
+        updatedAt: new Date().toISOString()
+      };
+      state.adminConfig = payload;
+      state.adminUnlocked = true;
+      sessionStorage.setItem(LOCAL_SESSION_KEY, "1");
+      writeLocalAdmin(payload);
+
+      try {
+        await setDoc(getAdminDocRef(), { ...payload, serverUpdatedAt: serverTimestamp() }, { merge: true });
+        setDbBadge(true, "Online • Sync");
+      } catch (e) {
+        setDbBadge(false, "Modo Local");
+      }
+
+      showToast("Panel del Jefe activado.", "success");
+      renderAdminGate();
+    };
+
+    window.verifyAdminPin = function () {
+      const pin = (document.getElementById("loginPinInput").value || "").trim();
+      if (!state.adminConfig || pin !== state.adminConfig.pin) {
+        showToast("PIN incorrecto. Intentá de nuevo.", "error");
+        return;
+      }
+      state.adminUnlocked = true;
+      sessionStorage.setItem(LOCAL_SESSION_KEY, "1");
+      document.getElementById("loginPinInput").value = "";
+      showToast("Bienvenido al Panel de RVR Studio.", "success");
+      renderAdminGate();
+    };
+
+    function renderAdminDashboard() {
+      const totalClients = state.clients.length;
+      let totalStamps = 0;
+      let readyRewards = 0;
+      let redeemedTotal = 0;
+
+      state.clients.forEach((c) => {
+        const sLen = Array.isArray(c.stamps) ? c.stamps.length : 0;
+        totalStamps += sLen;
+        if (sLen === 3 || sLen === 7 || sLen >= 10) readyRewards += 1;
+        redeemedTotal += (c.redeemedCount || 0);
+      });
+
+      document.getElementById("statTotalClients").textContent = totalClients;
+      document.getElementById("statTotalStamps").textContent = totalStamps;
+      document.getElementById("statReadyRewards").textContent = readyRewards;
+      document.getElementById("statRedeemedTotal").textContent = redeemedTotal;
+
+      renderAdminClientList();
+
+      const selected = state.clients.find((c) => c.id === state.selectedClientId) || state.clients[0] || null;
+      const noSel = document.getElementById("adminNoClientSelected");
+      const activePanel = document.getElementById("adminActiveClientPanel");
+
+      if (!selected) {
+        noSel.classList.remove("hidden");
+        activePanel.classList.add("hidden");
+        return;
+      }
+
+      state.selectedClientId = selected.id;
+      noSel.classList.add("hidden");
+      activePanel.classList.remove("hidden");
+
+      const stamps = Array.isArray(selected.stamps) ? selected.stamps : [];
+      const count = stamps.length;
+
+      document.getElementById("admClientName").textContent = selected.name;
+      document.getElementById("admClientCode").textContent = selected.code;
+      document.getElementById("admClientMeta").textContent =
+        `${selected.phone ? "WhatsApp: " + selected.phone + " • " : ""}Canjes previos: ${selected.redeemedCount || 0}`;
+      document.getElementById("admClientVisitsBig").textContent = `${count}/10`;
+
+      const alertBox = document.getElementById("admMilestoneAlert");
+      const btnRedeem = document.getElementById("btnRedeemFreeCut");
+      const btnStamp = document.getElementById("btnStampVisit");
+
+      alertBox.className = "hidden p-3.5 rounded-xl border text-xs font-bold";
+      btnRedeem.classList.add("hidden");
+      btnStamp.disabled = false;
+      btnStamp.classList.remove("opacity-50", "cursor-not-allowed");
+
+      if (count >= 10) {
+        alertBox.textContent = "¡Completó los 10 cortes! Corresponde CORTE GRATIS y reiniciar la tarjeta.";
+        alertBox.className = "p-3.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs font-bold block";
+        btnRedeem.classList.remove("hidden");
+        btnStamp.disabled = true;
+        btnStamp.classList.add("opacity-50", "cursor-not-allowed");
+      } else if (count === 7) {
+        alertBox.textContent = "¡Llegó al 7.° corte! Hoy le corresponde 50% DE DESCUENTO.";
+        alertBox.className = "p-3.5 rounded-xl border border-red-300 bg-red-50 text-[#9E000E] text-xs font-bold block";
+      } else if (count === 3) {
+        alertBox.textContent = "¡Llegó al 3.er corte! Hoy le corresponde 20% DE DESCUENTO.";
+        alertBox.className = "p-3.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-bold block";
+      }
+
+      const shareUrl = `${window.location.origin}${window.location.pathname}?c=${encodeURIComponent(selected.code)}`;
+      document.getElementById("admClientLinkInput").value = shareUrl;
+
+      const histEl = document.getElementById("admClientHistory");
+      const hist = Array.isArray(selected.history) ? [...selected.history].reverse() : [];
+      histEl.innerHTML = hist.length
+        ? hist.map((h) => `<div class="flex justify-between py-1.5 px-2.5 rounded-lg bg-neutral-50 border border-neutral-100"><span class="font-semibold text-neutral-800">${h.label}</span><span class="text-neutral-400">${h.date || ""}</span></div>`).join("")
+        : `<p class="text-neutral-400">Sin cortes sellados todavía.</p>`;
+    }
+
+    window.renderAdminClientList = function () {
+      const q = (document.getElementById("adminSearchInput")?.value || "").trim().toLowerCase();
+      const filtered = state.clients.filter((c) => {
+        if (!q) return true;
+        return (c.name || "").toLowerCase().includes(q)
+          || (c.code || "").toLowerCase().includes(q)
+          || (c.phone || "").toLowerCase().includes(q);
+      });
+
+      document.getElementById("adminClientsCountBadge").textContent = `${filtered.length}`;
+      const listEl = document.getElementById("adminClientList");
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-neutral-400 py-4 text-center">No hay clientes para mostrar.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((c) => {
+        const count = Array.isArray(c.stamps) ? c.stamps.length : 0;
+        const isSel = c.id === state.selectedClientId;
+        return `
+          <button onclick="selectClientById('${c.id}')" class="w-full text-left p-3 rounded-xl border transition flex items-center justify-between gap-2 cursor-pointer ${isSel ? "bg-neutral-900 text-white border-neutral-900" : "bg-neutral-50 hover:bg-neutral-100 text-[#111111] border-neutral-200"}">
+            <div class="min-w-0">
+              <p class="font-bold text-xs truncate">${c.name}</p>
+              <p class="text-[11px] ${isSel ? "text-neutral-300" : "text-neutral-500"} font-mono">${c.code}${c.phone ? " • " + c.phone : ""}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-display font-black shrink-0 ${count >= 10 ? "bg-emerald-500 text-white" : (isSel ? "bg-[#E30613] text-white" : "bg-white border border-neutral-300 text-[#111111]")}">${count}/10</span>
+          </button>
+        `;
+      }).join("");
+    };
+
+    function generateClientCode() {
+      const existing = new Set(state.clients.map((c) => (c.code || "").toUpperCase()));
+      for (let i = 0; i < 50; i++) {
+        const num = Math.floor(100 + Math.random() * 900);
+        const code = `RVR-${num}`;
+        if (!existing.has(code)) return code;
+      }
+      return `RVR-${Date.now().toString().slice(-4)}`;
+    }
+
+    async function persistClient(clientObj, isNew = false) {
+      const idx = state.clients.findIndex((c) => c.id === clientObj.id);
+      if (idx >= 0) state.clients[idx] = clientObj;
+      else state.clients.unshift(clientObj);
+
+      writeLocalClients(state.clients);
+      renderClientView();
+      renderAdminDashboard();
+
+      try {
+        const ref = doc(getClientsCollectionRef(), clientObj.id);
+        if (isNew) {
+          await setDoc(ref, { ...clientObj, updatedAt: serverTimestamp() });
+        } else {
+          await updateDoc(ref, { ...clientObj, updatedAt: serverTimestamp() });
+        }
+        setDbBadge(true, "Online • Sync");
+      } catch (err) {
+        setDbBadge(false, "Modo Local");
+      }
+    }
+
+    window.createNewClient = async function () {
+      const nameInput = document.getElementById("newClientName");
+      const phoneInput = document.getElementById("newClientPhone");
+      const name = (nameInput.value || "").trim();
+      const phone = (phoneInput.value || "").trim();
+
+      if (!name) {
+        showToast("Ingresá el nombre del cliente.", "warn");
+        return;
+      }
+
+      const id = "cli_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      const code = generateClientCode();
+      const newClient = {
+        id,
+        code,
+        name,
+        phone,
+        googleEmail: "",
+        stamps: [],
+        redeemedCount: 0,
+        history: [],
+        createdAt: new Date().toLocaleDateString("es-AR")
+      };
+
+      nameInput.value = "";
+      phoneInput.value = "";
+      state.selectedClientId = id;
+      await persistClient(newClient, true);
+      showToast(`Tarjeta ${code} creada para ${name}.`, "success");
+    };
+
+    window.stampVisitForSelected = async function () {
+      const client = state.clients.find((c) => c.id === state.selectedClientId);
+      if (!client) return;
+      const stamps = Array.isArray(client.stamps) ? [...client.stamps] : [];
+      if (stamps.length >= 10) {
+        showToast("Ya completó los 10 cortes. Canjeá el corte gratis para iniciar otra tarjeta.", "warn");
+        return;
+      }
+
+      const nextNum = stamps.length + 1;
+      const today = new Date().toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" });
+      const fullDate = new Date().toLocaleDateString("es-AR");
+
+      stamps.push({ visit: nextNum, date: today, fullDate });
+      const history = Array.isArray(client.history) ? [...client.history] : [];
+
+      let label = `Corte #${nextNum} sellado`;
+      if (nextNum === 3) label = "Corte #3 sellado — 20% OFF";
+      else if (nextNum === 7) label = "Corte #7 sellado — 50% OFF";
+      else if (nextNum === 10) label = "Corte #10 sellado — ¡CORTE GRATIS!";
+
+      history.push({ label, date: fullDate });
+
+      const updated = { ...client, stamps, history };
+      await persistClient(updated, false);
+
+      if (nextNum === 3 || nextNum === 7 || nextNum === 10) {
+        launchRiverConfetti();
+      }
+      showToast(label, "success");
+    };
+
+    window.undoLastStamp = async function () {
+      const client = state.clients.find((c) => c.id === state.selectedClientId);
+      if (!client) return;
+      const stamps = Array.isArray(client.stamps) ? [...client.stamps] : [];
+      if (stamps.length === 0) {
+        showToast("No hay sellos para deshacer.", "info");
+        return;
+      }
+      const removed = stamps.pop();
+      const history = Array.isArray(client.history) ? [...client.history] : [];
+      history.push({
+        label: `Se anuló el sello del corte #${removed.visit}`,
+        date: new Date().toLocaleDateString("es-AR")
+      });
+      await persistClient({ ...client, stamps, history }, false);
+      showToast(`Sello #${removed.visit} deshecho.`, "info");
+    };
+
+    window.redeemFreeCut = async function () {
+      const client = state.clients.find((c) => c.id === state.selectedClientId);
+      if (!client) return;
+      const fullDate = new Date().toLocaleDateString("es-AR");
+      const history = Array.isArray(client.history) ? [...client.history] : [];
+      history.push({
+        label: "Canjeó Corte Gratis (Tarjeta 10/10 completada)",
+        date: fullDate
+      });
+      const updated = {
+        ...client,
+        stamps: [],
+        redeemedCount: (client.redeemedCount || 0) + 1,
+        history
+      };
+      await persistClient(updated, false);
+      launchRiverConfetti();
+      showToast("Corte gratis canjeado. Nueva tarjeta lista.", "success");
+    };
+
+    window.deleteSelectedClient = async function () {
+      const client = state.clients.find((c) => c.id === state.selectedClientId);
+      if (!client) return;
+      state.clients = state.clients.filter((c) => c.id !== client.id);
+      state.selectedClientId = state.clients[0]?.id || null;
+      writeLocalClients(state.clients);
+      renderClientView();
+      renderAdminDashboard();
+      try {
+        await deleteDoc(doc(getClientsCollectionRef(), client.id));
+      } catch {}
+      showToast("Cliente eliminado.", "info");
+    };
+
+    window.copyClientLink = function () {
+      const input = document.getElementById("admClientLinkInput");
+      if (!input || !input.value) return;
+      navigator.clipboard?.writeText(input.value).then(
+        () => showToast("Enlace copiado al portapapeles.", "success"),
+        () => {
+          input.select();
+          document.execCommand("copy");
+          showToast("Enlace copiado.", "success");
+        }
+      );
+    };
+
+    window.sendWhatsAppToClient = function () {
+      const client = state.clients.find((c) => c.id === state.selectedClientId);
+      if (!client) return;
+      const count = Array.isArray(client.stamps) ? client.stamps.length : 0;
+      const link = document.getElementById("admClientLinkInput").value;
+      const msg =
+        `¡Hola ${client.name}! Tu tarjeta virtual de *RVR STUDIO* está actualizada: *${count}/10 cortes*.\n` +
+        `• Corte #3: 20% OFF\n• Corte #7: 50% OFF\n• Corte #10: CORTE GRATIS\n` +
+        `Mirá tus sellos en vivo acá: ${link}`;
+
+      const cleanPhone = (client.phone || "").replace(/\D/g, "");
+      const waUrl = cleanPhone
+        ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, "_blank");
+    };
+
+    window.handleGoogleSignIn = async function () {
+      try {
+        const result = await signInWithPopup(auth, googleProvider);
+        const user = result.user;
+        state.firebaseUser = user;
+        document.getElementById("googleAuthLabel").textContent = user.displayName?.split(" ")[0] || "Google";
+
+        if (user.email) {
+          const existing = state.clients.find((c) => (c.googleEmail || "").toLowerCase() === user.email.toLowerCase());
+          if (existing) {
+            state.selectedClientId = existing.id;
+            renderClientView();
+          } else if (state.role === "client") {
+            const id = "cli_" + Date.now();
+            const code = generateClientCode();
+            const newCli = {
+              id,
+              code,
+              name: user.displayName || user.email.split("@")[0],
+              phone: "",
+              googleEmail: user.email,
+              stamps: [],
+              redeemedCount: 0,
+              history: [{ label: "Tarjeta vinculada con Google", date: new Date().toLocaleDateString("es-AR") }]
+            };
+            state.selectedClientId = id;
+            await persistClient(newCli, true);
+          }
+        }
+
+        if (state.adminConfig && !state.adminConfig.ownerEmail && user.email) {
+          const updatedCfg = { ...state.adminConfig, ownerEmail: user.email };
+          state.adminConfig = updatedCfg;
+          writeLocalAdmin(updatedCfg);
+          try {
+            await setDoc(getAdminDocRef(), updatedCfg, { merge: true });
+          } catch {}
+        }
+
+        renderAdminGate();
+        showToast(`Sesión iniciada con ${user.email || "Google"}.`, "success");
+      } catch (err) {
+        showToast("Revisá que el dominio esté autorizado en Firebase Authentication.", "error");
+      }
+    };
+
+    function applyQueryParamCode() {
+      const params = new URLSearchParams(window.location.search);
+      const codeParam = (params.get("c") || "").trim().toUpperCase();
+      if (codeParam) {
+        document.getElementById("clientLookupInput").value = codeParam;
+        const found = state.clients.find((c) => (c.code || "").toUpperCase() === codeParam);
+        if (found) state.selectedClientId = found.id;
+      }
+    }
+
+    function subscribeFirestoreRealtime() {
+      try {
+        onSnapshot(getClientsCollectionRef(), (snap) => {
+          const list = [];
+          snap.forEach((docSnap) => {
+            list.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          if (list.length > 0 || state.firestoreConnected) {
+            state.clients = list;
+            writeLocalClients(list);
+            applyQueryParamCode();
+            renderClientView();
+            renderAdminDashboard();
+          }
+          setDbBadge(true, "Online • Sync");
+        }, () => {
+          setDbBadge(false, "Modo Local");
+        });
+
+        onSnapshot(getAdminDocRef(), (docSnap) => {
+          if (docSnap.exists()) {
+            const remoteCfg = docSnap.data();
+            if (remoteCfg?.pin) {
+              state.adminConfig = remoteCfg;
+              writeLocalAdmin(remoteCfg);
+              if (state.role === "admin") renderAdminGate();
+            }
+          }
+        }, () => {});
+      } catch {
+        setDbBadge(false, "Modo Local");
+      }
+    }
+
+    async function initApp() {
+      state.clients = readLocalClients();
+      state.adminConfig = readLocalAdmin();
+      applyQueryParamCode();
+      renderClientView();
+
+      onAuthStateChanged(auth, (user) => {
+        state.firebaseUser = user;
+        if (user && !user.isAnonymous && user.displayName) {
+          document.getElementById("googleAuthLabel").textContent = user.displayName.split(" ")[0];
+        }
+        if (state.role === "admin") renderAdminGate();
+      });
+
+      try {
+        if (!auth.currentUser) {
+          await signInAnonymously(auth);
+        }
+      } catch {}
+
+      subscribeFirestoreRealtime();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
