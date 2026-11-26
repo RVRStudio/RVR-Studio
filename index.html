@@ -326,6 +326,27 @@
       font-weight: 600;
     }
 
+    /* Título sección Mis sellos */
+    .my-stamps-header {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .my-stamps-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--red);
+      display: inline-block;
+    }
+
     /* Grilla de 10 sellos interactiva */
     .stamps-grid {
       display: grid;
@@ -411,55 +432,11 @@
       color: var(--red);
     }
 
-    /* Simulador interactivo de beneficios */
-    .preview-controls {
-      border-top: 1px solid var(--border);
-      padding-top: 14px;
-      margin-top: 4px;
-    }
-
-    .preview-label {
-      font-size: 0.76rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--muted);
-      letter-spacing: 0.04em;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .preview-pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .pill-btn {
-      flex: 1;
-      min-width: 85px;
-      padding: 8px 6px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #FFFFFF;
-      font-size: 0.76rem;
-      font-weight: 800;
-      cursor: pointer;
-      color: var(--text);
-    }
-
-    .pill-btn.active {
-      background: var(--black);
-      color: #FFFFFF;
-      border-color: var(--black);
-    }
-
     .client-actions {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-top: 14px;
+      margin-top: 6px;
     }
 
     .link-subtle {
@@ -591,7 +568,7 @@
       <div id="clientLoginError" class="error-msg hidden"></div>
     </section>
 
-    <!-- 2. PANTALLA TARJETA DEL CLIENTE (100% privada e interactiva) -->
+    <!-- 2. PANTALLA TARJETA DEL CLIENTE (solo Mis sellos, 100% privada) -->
     <section id="clientCardView" class="card hidden">
       <div class="client-top">
         <div>
@@ -617,26 +594,18 @@
         </div>
       </div>
 
+      <!-- Sección única: Mis sellos -->
+      <div class="my-stamps-header">
+        <span class="my-stamps-dot"></span>
+        <span>Mis sellos</span>
+      </div>
+
       <!-- Grilla interactiva de 10 sellos -->
       <div class="stamps-grid" id="stampsGrid"></div>
 
       <!-- Caja interactiva de detalle al tocar cualquier sello -->
       <div class="stamp-inspector" id="stampInspector">
         Tocá cualquier casillero de arriba para ver el detalle de cada corte y sus descuentos.
-      </div>
-
-      <!-- Simulador interactivo para que el cliente pruebe cómo funcionan los premios -->
-      <div class="preview-controls">
-        <div class="preview-label">
-          <span>Probá tus próximos beneficios</span>
-          <span id="previewModeBadge" style="color: var(--red); display: none;">Vista previa</span>
-        </div>
-        <div class="preview-pills">
-          <button class="pill-btn active" data-sim="real">Mis sellos</button>
-          <button class="pill-btn" data-sim="3">3.° (20% OFF)</button>
-          <button class="pill-btn" data-sim="7">7.° (50% OFF)</button>
-          <button class="pill-btn" data-sim="10">10.° (GRATIS)</button>
-        </div>
       </div>
 
       <div class="client-actions">
@@ -704,8 +673,7 @@
       getAuth,
       GoogleAuthProvider,
       signInWithPopup,
-      signOut,
-      onAuthStateChanged
+      signOut
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import {
       getFirestore,
@@ -729,7 +697,7 @@
     };
 
     // Opcional: poné tu número de WhatsApp con 549 adelante para el botón de turnos del cliente
-    const WHATSAPP_BARBERIA = "543489660210";
+    const WHATSAPP_BARBERIA = "";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -747,7 +715,6 @@
     let currentClientData = null;
     let clientUnsubscribe = null;
     let adminClientsUnsubscribe = null;
-    let simulatedCuts = null;
     let allAdminClients = [];
     let adminConfigCache = null;
 
@@ -785,445 +752,4 @@
     });
 
     // Inicialización según URL
-    const params = new URLSearchParams(window.location.search);
-    const isAdminParam = params.get("admin") === "1" || params.get("jefe") === "1";
-    const urlClientCode = normalizeCode(params.get("c") || params.get("id"));
-    const savedClientCode = normalizeCode(localStorage.getItem("rvr_client_code"));
-
-    if (isAdminParam) {
-      openAdminGate();
-    } else if (urlClientCode) {
-      loadSingleClientCard(urlClientCode);
-    } else if (savedClientCode) {
-      loadSingleClientCard(savedClientCode);
-    } else {
-      switchView("clientLogin");
-    }
-
-    // --- LÓGICA CLIENTE (100% PRIVADA) ---
-    document.getElementById("btnOpenClientCard").addEventListener("click", () => {
-      const code = normalizeCode(document.getElementById("clientCodeInput").value);
-      if (!code) {
-        showClientError("Ingresá tu código personal (ej: RVR-101).");
-        return;
-      }
-      loadSingleClientCard(code);
-    });
-
-    function showClientError(msg) {
-      const err = document.getElementById("clientLoginError");
-      err.textContent = msg;
-      err.classList.remove("hidden");
-    }
-
-    async function loadSingleClientCard(code) {
-      document.getElementById("clientLoginError").classList.add("hidden");
-      if (clientUnsubscribe) clientUnsubscribe();
-
-      const clientRef = doc(db, "clients", code);
-      try {
-        const snap = await getDoc(clientRef);
-        if (!snap.exists()) {
-          localStorage.removeItem("rvr_client_code");
-          switchView("clientLogin");
-          showClientError("No encontramos una tarjeta con el código " + code + ". Verificalo con tu barbero.");
-          return;
-        }
-
-        localStorage.setItem("rvr_client_code", code);
-        switchView("clientCard");
-
-        clientUnsubscribe = onSnapshot(clientRef, (docSnap) => {
-          if (!docSnap.exists()) {
-            localStorage.removeItem("rvr_client_code");
-            switchView("clientLogin");
-            return;
-          }
-          currentClientData = { id: docSnap.id, ...docSnap.data() };
-          simulatedCuts = null;
-          updatePreviewPills("real");
-          renderClientCard();
-        });
-      } catch (e) {
-        switchView("clientLogin");
-        showClientError("Error de conexión al cargar tu tarjeta. Intentá de nuevo.");
-      }
-    }
-
-    function getClientCuts(data) {
-      const raw = data.cuts ?? data.stamps ?? data.visits ?? 0;
-      return Math.max(0, Math.min(10, Number(raw) || 0));
-    }
-
-    function renderClientCard() {
-      if (!currentClientData) return;
-      const realCuts = getClientCuts(currentClientData);
-      const cuts = simulatedCuts !== null ? simulatedCuts : realCuts;
-      const redeemed = Array.isArray(currentClientData.redeemed) ? currentClientData.redeemed : [];
-
-      document.getElementById("displayClientName").textContent = currentClientData.name || "Cliente RVR";
-      document.getElementById("displayClientCode").textContent = currentClientData.code || currentClientData.id;
-      document.getElementById("displayCutsCount").textContent = `${cuts}/10`;
-      document.getElementById("cutsProgressBar").style.width = `${(cuts / 10) * 100}%`;
-
-      // Próximo objetivo
-      const goalEl = document.getElementById("nextGoalText");
-      if (cuts < 3) {
-        goalEl.innerHTML = `Te faltan <strong>${3 - cuts} corte(s)</strong> para tu <strong>20% OFF</strong>.`;
-      } else if (cuts < 7) {
-        goalEl.innerHTML = `Te faltan <strong>${7 - cuts} corte(s)</strong> para tu <strong>50% OFF</strong>.`;
-      } else if (cuts < 10) {
-        goalEl.innerHTML = `Te faltan <strong>${10 - cuts} corte(s)</strong> para tu <strong>CORTE GRATIS</strong>.`;
-      } else {
-        goalEl.innerHTML = `¡Completaste los 10 sellos! Tenés tu <strong>CORTE GRATIS</strong> listo.`;
-      }
-
-      // Banner de premio activo (solo con sellos reales)
-      const banner = document.getElementById("activeRewardBanner");
-      const activeMilestones = [
-        { num: 10, label: "¡Corte Gratis desbloqueado!" },
-        { num: 7, label: "¡50% de descuento desbloqueado!" },
-        { num: 3, label: "¡20% de descuento desbloqueado!" }
-      ];
-      const available = simulatedCuts === null
-        ? activeMilestones.find((m) => realCuts >= m.num && !redeemed.includes(m.num))
-        : null;
-
-      if (available) {
-        document.getElementById("activeRewardTitle").textContent = available.label;
-        banner.classList.remove("hidden");
-      } else {
-        banner.classList.add("hidden");
-      }
-
-      // Renderizar grilla interactiva de 10 sellos
-      const grid = document.getElementById("stampsGrid");
-      grid.innerHTML = "";
-      const milestoneTags = { 3: "20% OFF", 7: "50% OFF", 10: "GRATIS" };
-
-      for (let i = 1; i <= 10; i++) {
-        const slot = document.createElement("div");
-        const isStamped = i <= cuts;
-        const isMilestone = Boolean(milestoneTags[i]);
-
-        slot.className = "stamp-slot" + (isStamped ? " stamped" : "") + (isMilestone ? " milestone" : "");
-        slot.innerHTML = `
-          <span class="stamp-num">${isStamped ? "✓" : i}</span>
-          ${isMilestone ? `<span class="stamp-tag">${milestoneTags[i]}</span>` : ""}
-        `;
-
-        slot.addEventListener("click", () => {
-          inspectStamp(i, isStamped, milestoneTags[i], redeemed.includes(i));
-        });
-
-        grid.appendChild(slot);
-      }
-    }
-
-    function inspectStamp(num, isStamped, tag, alreadyRedeemed) {
-      const box = document.getElementById("stampInspector");
-      if (tag) {
-        if (alreadyRedeemed) {
-          box.innerHTML = `<strong>Corte #${num} (${tag}):</strong> Beneficio ya canjeado.`;
-        } else if (isStamped) {
-          box.innerHTML = `<strong>Corte #${num} (${tag}):</strong> ¡Desbloqueado! Mostrá tu tarjeta en RVR Studio para aplicarlo.`;
-        } else {
-          box.innerHTML = `<strong>Corte #${num} (${tag}):</strong> Al llegar a este sello obtenés ${tag} en tu servicio.`;
-        }
-      } else {
-        box.innerHTML = isStamped
-          ? `<strong>Corte #${num}:</strong> Sello registrado en RVR Studio.`
-          : `<strong>Corte #${num}:</strong> Casillero pendiente para seguir sumando beneficios.`;
-      }
-    }
-
-    // Botones de simulación interactiva para el cliente
-    function updatePreviewPills(activeKey) {
-      document.querySelectorAll(".pill-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.sim === activeKey);
-      });
-      document.getElementById("previewModeBadge").style.display = activeKey === "real" ? "none" : "inline";
-    }
-
-    document.querySelectorAll(".pill-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const mode = btn.dataset.sim;
-        simulatedCuts = mode === "real" ? null : Number(mode);
-        updatePreviewPills(mode);
-        renderClientCard();
-      });
-    });
-
-    document.getElementById("btnBookTurn").addEventListener("click", () => {
-      if (WHATSAPP_BARBERIA) {
-        const msg = encodeURIComponent(`Hola Eze! Quiero reservar un turno en RVR Studio (mi código es ${currentClientData?.id || ""}).`);
-        window.open(`https://wa.me/${WHATSAPP_BARBERIA}?text=${msg}`, "_blank");
-      } else {
-        showToast("Escribinos por Instagram o WhatsApp de RVR Studio para agendar tu turno.");
-      }
-    });
-
-    document.getElementById("btnSwitchClient").addEventListener("click", () => {
-      if (clientUnsubscribe) clientUnsubscribe();
-      localStorage.removeItem("rvr_client_code");
-      currentClientData = null;
-      document.getElementById("clientCodeInput").value = "";
-      switchView("clientLogin");
-    });
-
-    // --- LÓGICA ADMINISTRACIÓN (DOBLE CANDADO: GOOGLE + PIN) ---
-    function openAdminGate() {
-      switchView("adminAuth");
-      document.getElementById("adminAuthError").classList.add("hidden");
-    }
-
-    document.getElementById("btnBackToClientFromAuth").addEventListener("click", () => {
-      window.history.replaceState({}, "", getBaseAppUrl());
-      if (savedClientCode) {
-        loadSingleClientCard(savedClientCode);
-      } else {
-        switchView("clientLogin");
-      }
-    });
-
-    document.getElementById("btnAdminGoogleLogin").addEventListener("click", async () => {
-      const errEl = document.getElementById("adminAuthError");
-      errEl.classList.add("hidden");
-      try {
-        const result = await signInWithPopup(auth, provider);
-        await handleAdminUserCheck(result.user);
-      } catch (error) {
-        errEl.textContent = "No se pudo iniciar sesión con Google: " + error.message;
-        errEl.classList.remove("hidden");
-      }
-    });
-
-    async function handleAdminUserCheck(user) {
-      const errEl = document.getElementById("adminAuthError");
-      const configRef = doc(db, "settings", "adminConfig");
-      const configSnap = await getDoc(configRef);
-
-      if (!configSnap.exists()) {
-        // Primera vez: vincula esta cuenta de Google como único dueño
-        adminConfigCache = { isFirstSetup: true, user };
-        document.getElementById("adminAuthSubtitle").textContent =
-          "Primera configuración: creá un PIN de 4 dígitos para proteger tu panel.";
-        document.getElementById("adminEmailLabel").textContent = "Cuenta vinculada: " + user.email;
-        document.getElementById("googleStepBox").classList.add("hidden");
-        document.getElementById("pinStepBox").classList.remove("hidden");
-        return;
-      }
-
-      const cfg = configSnap.data();
-      if (cfg.adminUid !== user.uid && cfg.adminEmail !== user.email) {
-        await signOut(auth);
-        errEl.textContent = "Acceso denegado: esta cuenta de Google no es administradora.";
-        errEl.classList.remove("hidden");
-        return;
-      }
-
-      adminConfigCache = { isFirstSetup: false, user, pin: cfg.pin };
-      document.getElementById("adminEmailLabel").textContent = "Hola, " + user.email;
-      document.getElementById("googleStepBox").classList.add("hidden");
-      document.getElementById("pinStepBox").classList.remove("hidden");
-    }
-
-    document.getElementById("btnVerifyPin").addEventListener("click", async () => {
-      const pinVal = document.getElementById("adminPinInput").value.trim();
-      const errEl = document.getElementById("adminAuthError");
-
-      if (!/^\d{4}$/.test(pinVal)) {
-        errEl.textContent = "El PIN debe tener exactamente 4 números.";
-        errEl.classList.remove("hidden");
-        return;
-      }
-
-      if (adminConfigCache?.isFirstSetup) {
-        await setDoc(doc(db, "settings", "adminConfig"), {
-          adminUid: adminConfigCache.user.uid,
-          adminEmail: adminConfigCache.user.email,
-          pin: pinVal
-        });
-        showToast("Cuenta y PIN de jefe guardados");
-        enterAdminPanel();
-        return;
-      }
-
-      if (pinVal !== adminConfigCache?.pin) {
-        errEl.textContent = "PIN incorrecto.";
-        errEl.classList.remove("hidden");
-        return;
-      }
-
-      enterAdminPanel();
-    });
-
-    function enterAdminPanel() {
-      switchView("adminPanel");
-      if (adminClientsUnsubscribe) adminClientsUnsubscribe();
-
-      adminClientsUnsubscribe = onSnapshot(collection(db, "clients"), (snapshot) => {
-        allAdminClients = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-        suggestNextCode();
-        renderAdminClientsList();
-      });
-    }
-
-    function suggestNextCode() {
-      const input = document.getElementById("newClientCode");
-      if (input.value) return;
-      const nums = allAdminClients
-        .map((c) => parseInt((c.id || "").replace(/\D/g, ""), 10))
-        .filter((n) => !isNaN(n));
-      const nextNum = nums.length ? Math.max(...nums) + 1 : 101;
-      input.value = `RVR-${nextNum}`;
-    }
-
-    document.getElementById("btnCreateClient").addEventListener("click", async () => {
-      const name = document.getElementById("newClientName").value.trim();
-      const code = normalizeCode(document.getElementById("newClientCode").value);
-      const phone = document.getElementById("newClientPhone").value.replace(/\D/g, "");
-
-      if (!name || !code) {
-        showToast("Completá nombre y código del cliente");
-        return;
-      }
-
-      const ref = doc(db, "clients", code);
-      const exists = await getDoc(ref);
-      if (exists.exists()) {
-        showToast("Ese código ya existe, elegí otro");
-        return;
-      }
-
-      await setDoc(ref, {
-        name,
-        code,
-        phone,
-        cuts: 0,
-        stamps: 0,
-        redeemed: [],
-        updatedAt: new Date().toISOString()
-      });
-
-      document.getElementById("newClientName").value = "";
-      document.getElementById("newClientCode").value = "";
-      document.getElementById("newClientPhone").value = "";
-      showToast(`Tarjeta ${code} creada`);
-    });
-
-    document.getElementById("adminSearchInput").addEventListener("input", renderAdminClientsList);
-
-    function renderAdminClientsList() {
-      const query = document.getElementById("adminSearchInput").value.trim().toLowerCase();
-      const container = document.getElementById("adminClientsList");
-      container.innerHTML = "";
-
-      const filtered = allAdminClients.filter((c) =>
-        (c.name || "").toLowerCase().includes(query) ||
-        (c.id || "").toLowerCase().includes(query)
-      );
-
-      if (!filtered.length) {
-        container.innerHTML = `<p style="text-align:center; color:var(--muted); font-size:0.86rem; margin-top:16px;">No hay clientes para mostrar.</p>`;
-        return;
-      }
-
-      filtered.forEach((client) => {
-        const cuts = getClientCuts(client);
-        const redeemed = Array.isArray(client.redeemed) ? client.redeemed : [];
-        const privateLink = `${getBaseAppUrl()}?c=${encodeURIComponent(client.id)}`;
-
-        const card = document.createElement("div");
-        card.className = "admin-client-card";
-        card.innerHTML = `
-          <div class="admin-client-top">
-            <div>
-              <strong style="font-size:1rem;">${client.name}</strong>
-              <div style="font-size:0.78rem; color:var(--muted); font-weight:700;">Código: ${client.id}</div>
-            </div>
-            <div style="font-size:1.15rem; font-weight:900; color:var(--red);">${cuts}/10</div>
-          </div>
-
-          <div class="admin-btn-row">
-            <button class="btn btn-primary btn-sm" data-action="add">+1 Corte</button>
-            <button class="btn btn-outline btn-sm" data-action="sub">-1 Corte</button>
-          </div>
-
-          <div class="redeem-chip-row">
-            ${[3, 7, 10].map((m) => {
-              const label = m === 3 ? "20% OFF" : m === 7 ? "50% OFF" : "GRATIS";
-              const isUsed = redeemed.includes(m);
-              return `<button class="redeem-chip ${isUsed ? "used" : ""}" data-redeem="${m}">
-                ${isUsed ? `✓ ${label} canjeado` : `Marcar ${label} canjeado`}
-              </button>`;
-            }).join("")}
-            <button class="redeem-chip" style="border-color:#111; color:#111; background:#fff;" data-action="reset">Reiniciar 0/10</button>
-          </div>
-
-          <div class="admin-btn-row" style="margin-top:10px;">
-            <button class="btn btn-dark btn-sm" data-action="copy">Copiar link privado</button>
-            <button class="btn btn-whatsapp btn-sm" data-action="wa">Mandar por WhatsApp</button>
-          </div>
-          <button class="link-subtle" style="display:block; margin:10px auto 0;" data-action="delete">Eliminar cliente</button>
-        `;
-
-        card.querySelector('[data-action="add"]').addEventListener("click", async () => {
-          const next = Math.min(10, cuts + 1);
-          await updateDoc(doc(db, "clients", client.id), { cuts: next, stamps: next });
-          showToast(`Sello sumado (${next}/10)`);
-        });
-
-        card.querySelector('[data-action="sub"]').addEventListener("click", async () => {
-          const next = Math.max(0, cuts - 1);
-          await updateDoc(doc(db, "clients", client.id), { cuts: next, stamps: next });
-          showToast(`Sello restado (${next}/10)`);
-        });
-
-        card.querySelectorAll("[data-redeem]").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            const m = Number(btn.dataset.redeem);
-            const nextRedeemed = redeemed.includes(m)
-              ? redeemed.filter((x) => x !== m)
-              : [...redeemed, m];
-            await updateDoc(doc(db, "clients", client.id), { redeemed: nextRedeemed });
-            showToast("Estado de premio actualizado");
-          });
-        });
-
-        card.querySelector('[data-action="reset"]').addEventListener("click", async () => {
-          if (!confirm(`¿Reiniciar la tarjeta de ${client.name} a 0/10 para un nuevo ciclo?`)) return;
-          await updateDoc(doc(db, "clients", client.id), { cuts: 0, stamps: 0, redeemed: [] });
-          showToast("Tarjeta reiniciada a 0/10");
-        });
-
-        card.querySelector('[data-action="copy"]').addEventListener("click", async () => {
-          await navigator.clipboard.writeText(privateLink);
-          showToast("Link privado copiado");
-        });
-
-        card.querySelector('[data-action="wa"]').addEventListener("click", () => {
-          const text = encodeURIComponent(
-            `¡Hola ${client.name}! Acá tenés tu tarjeta de fidelidad personal de RVR Studio (código ${client.id}). Entrá desde este link privado para ver tus sellos y descuentos: ${privateLink}`
-          );
-          const phonePart = client.phone ? `https://wa.me/${client.phone}?text=${text}` : `https://wa.me/?text=${text}`;
-          window.open(phonePart, "_blank");
-        });
-
-        card.querySelector('[data-action="delete"]').addEventListener("click", async () => {
-          if (!confirm(`¿Eliminar definitivamente a ${client.name} (${client.id})?`)) return;
-          await deleteDoc(doc(db, "clients", client.id));
-          showToast("Cliente eliminado");
-        });
-
-        container.appendChild(card);
-      });
-    }
-
-    document.getElementById("btnAdminLogout").addEventListener("click", async () => {
-      await signOut(auth);
-      window.location.href = getBaseAppUrl();
-    });
-  </script>
-</body>
-</html>
+   
