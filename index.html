@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#D5001C" />
-  <title>RVR Studio — Tarjeta de Fidelidad</title>
+  <title>RVR Studio | Tarjeta de Fidelidad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
   <style>
     :root {
-      --bg: #F6F6F6;
-      --card: #FFFFFF;
-      --text: #111111;
-      --muted: #666666;
-      --border: #E5E5E5;
-      --red: #D5001C;
-      --red-dark: #A80016;
-      --red-soft: #FFF1F3;
-      --black: #111111;
-      --success: #15803D;
-      --success-bg: #DCFCE7;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --red: #d90429;
+      --red-dark: #b00321;
+      --red-soft: #fff1f2;
+      --black: #0f0f10;
     }
 
     * {
@@ -28,13 +29,12 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
       display: flex;
-      flex-direction: column;
-      align-items: center;
+      justify-content: center;
       padding: 16px;
     }
 
@@ -47,41 +47,29 @@
       padding-bottom: 32px;
     }
 
-    /* Header con estética banda roja */
-    .brand-header {
+    /* ENCABEZADO RVR STUDIO (SIN CLUB 14) */
+    .header-card {
+      position: relative;
       background: var(--card);
-      border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 18px 20px;
+      padding: 16px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      position: relative;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
       overflow: hidden;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+      border: 1px solid rgba(0, 0, 0, 0.04);
     }
 
-    .brand-header::before {
-      content: "";
-      position: absolute;
-      top: -20px;
-      right: 34px;
-      width: 26px;
-      height: 160%;
-      background: var(--red);
-      transform: rotate(24deg);
-      opacity: 0.92;
-      pointer-events: none;
-    }
-
-    .brand-left {
+    .header-left {
       display: flex;
       align-items: center;
-      gap: 12px;
-      z-index: 1;
+      gap: 13px;
+      position: relative;
+      z-index: 2;
     }
 
-    .logo-trigger {
+    .brand-logo {
       width: 46px;
       height: 46px;
       border-radius: 12px;
@@ -89,392 +77,403 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      user-select: none;
       flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      cursor: pointer;
     }
 
-    .brand-title h1 {
-      font-size: 1.2rem;
+    .brand-title {
+      font-size: 18px;
       font-weight: 900;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      line-height: 1.1;
+      letter-spacing: 0.4px;
+      color: var(--text);
+      line-height: 1.15;
     }
 
-    .brand-title p {
-      font-size: 0.78rem;
+    .brand-subtitle {
+      font-size: 13px;
+      font-weight: 500;
       color: var(--muted);
-      font-weight: 600;
       margin-top: 2px;
     }
 
-    .badge-14 {
+    /* Banda roja diagonal estilo River */
+    .river-sash {
+      position: absolute;
+      top: -25px;
+      right: 22px;
+      width: 24px;
+      height: 150px;
+      background: var(--red);
+      transform: rotate(26deg);
       z-index: 1;
-      background: var(--black);
-      color: #fff;
-      font-weight: 800;
-      font-size: 0.72rem;
-      padding: 5px 9px;
-      border-radius: 999px;
-      letter-spacing: 0.04em;
+      pointer-events: none;
     }
 
-    /* Tarjetas base */
+    /* TARJETAS GENERALES */
     .card {
       background: var(--card);
-      border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+      padding: 22px 20px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+      border: 1px solid rgba(0, 0, 0, 0.04);
     }
 
     .hidden {
       display: none !important;
     }
 
-    /* Pantalla de ingreso privado del cliente */
-    .login-box h2 {
-      font-size: 1.15rem;
+    /* PANTALLA DE INICIO DE SESIÓN */
+    .login-box {
+      text-align: center;
+      padding: 28px 20px;
+    }
+
+    .login-box h1 {
+      font-size: 22px;
       font-weight: 800;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .login-box p {
-      font-size: 0.88rem;
+      font-size: 14px;
       color: var(--muted);
-      line-height: 1.4;
-      margin-bottom: 16px;
+      line-height: 1.5;
+      margin-bottom: 22px;
     }
 
-    .input-group {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .benefits-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 22px;
     }
 
-    input[type="text"],
-    input[type="password"],
-    input[type="tel"],
-    input[type="search"] {
-      width: 100%;
-      padding: 13px 14px;
-      border: 1.5px solid var(--border);
+    .benefit-pill {
+      background: #f9fafb;
+      border: 1px solid var(--border);
       border-radius: 12px;
-      font-size: 1rem;
+      padding: 10px 6px;
+    }
+
+    .benefit-pill strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--red);
+    }
+
+    .benefit-pill span {
+      font-size: 11px;
+      color: var(--muted);
       font-weight: 600;
-      outline: none;
-      background: #FAFAFA;
-      color: var(--text);
-      transition: border-color 0.2s;
     }
 
-    input:focus {
-      border-color: var(--red);
-      background: #FFFFFF;
-    }
-
+    /* BOTONES */
     .btn {
       width: 100%;
-      padding: 13px 16px;
       border: none;
-      border-radius: 12px;
-      font-size: 0.95rem;
-      font-weight: 800;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      transition: transform 0.1s, opacity 0.2s;
+      gap: 10px;
+      transition: transform 0.12s ease, background 0.15s ease;
     }
 
     .btn:active {
       transform: scale(0.98);
     }
 
-    .btn-primary {
-      background: var(--red);
-      color: #FFFFFF;
+    .btn-google {
+      background: var(--black);
+      color: #ffffff;
     }
 
-    .btn-dark {
-      background: var(--black);
-      color: #FFFFFF;
+    .btn-red {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .btn-red:hover {
+      background: var(--red-dark);
     }
 
     .btn-outline {
-      background: #FFFFFF;
+      background: #ffffff;
       color: var(--text);
       border: 1.5px solid var(--border);
     }
 
-    .btn-whatsapp {
-      background: #16A34A;
-      color: #FFFFFF;
-    }
-
     .btn-sm {
       padding: 9px 12px;
-      font-size: 0.82rem;
+      font-size: 13px;
       border-radius: 10px;
+      width: auto;
     }
 
-    .error-msg {
-      color: var(--red);
-      font-size: 0.84rem;
-      font-weight: 700;
-      margin-top: 8px;
-      text-align: center;
-    }
-
-    /* Vista Tarjeta de Fidelidad del Cliente */
+    /* VISTA CLIENTE: MIS SELLOS */
     .client-top {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
-    .client-name {
-      font-size: 1.25rem;
-      font-weight: 900;
-      line-height: 1.2;
-    }
-
-    .client-code-pill {
-      display: inline-block;
-      margin-top: 4px;
-      font-size: 0.75rem;
-      font-weight: 800;
-      background: #F0F0F0;
-      color: #333;
-      padding: 3px 9px;
-      border-radius: 999px;
-      letter-spacing: 0.04em;
-    }
-
-    .cuts-counter {
-      text-align: right;
-    }
-
-    .cuts-counter span {
-      display: block;
-      font-size: 1.55rem;
-      font-weight: 900;
-      color: var(--red);
-      line-height: 1;
-    }
-
-    .cuts-counter small {
-      font-size: 0.72rem;
-      font-weight: 700;
+    .client-greeting span {
+      font-size: 12px;
       color: var(--muted);
+      font-weight: 600;
       text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
-    /* Barra de progreso */
-    .progress-wrap {
-      background: #EFEFEF;
-      height: 8px;
-      border-radius: 999px;
-      overflow: hidden;
+    .client-greeting h2 {
+      font-size: 19px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .client-code-badge {
+      background: #f3f4f6;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--text);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
       margin-bottom: 8px;
     }
 
-    .progress-bar {
-      height: 100%;
-      background: linear-gradient(90deg, var(--black), var(--red));
-      width: 0%;
-      transition: width 0.4s ease;
-    }
-
-    .next-goal-text {
-      font-size: 0.83rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 16px;
-    }
-
-    .next-goal-text strong {
+    .progress-header strong {
       color: var(--red);
     }
 
-    /* Banner Premio Activo */
-    .reward-alert {
-      background: var(--red-soft);
-      border: 1.5px solid var(--red);
-      border-radius: 14px;
-      padding: 13px 14px;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .reward-alert-text strong {
-      display: block;
-      color: var(--red);
-      font-size: 0.92rem;
-      font-weight: 900;
-    }
-
-    .reward-alert-text span {
-      font-size: 0.8rem;
-      color: #333;
-      font-weight: 600;
-    }
-
-    /* Título sección Mis sellos */
-    .my-stamps-header {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.8rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text);
-      margin-bottom: 10px;
-    }
-
-    .my-stamps-dot {
-      width: 8px;
+    .progress-track {
+      width: 100%;
       height: 8px;
-      border-radius: 999px;
-      background: var(--red);
-      display: inline-block;
+      background: #e5e7eb;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 20px;
     }
 
-    /* Grilla de 10 sellos interactiva */
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--red);
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    /* GRILLA DE 10 SELLOS */
     .stamps-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 18px;
     }
 
     .stamp-slot {
       aspect-ratio: 1 / 1;
-      border-radius: 14px;
-      border: 2px dashed #D4D4D4;
-      background: #FAFAFA;
+      border-radius: 50%;
+      border: 2px dashed #d1d5db;
+      background: #f9fafb;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       position: relative;
-      cursor: pointer;
-      transition: transform 0.15s, border-color 0.2s, background 0.2s;
-      user-select: none;
-    }
-
-    .stamp-slot:active {
-      transform: scale(0.93);
+      transition: all 0.2s ease;
     }
 
     .stamp-slot.milestone {
-      border-color: #F59E0B;
-      background: #FFFBEB;
+      border-color: rgba(217, 4, 41, 0.45);
+      background: var(--red-soft);
     }
 
     .stamp-slot.stamped {
-      border: 2px solid var(--red);
-      background: var(--red);
-      color: #FFFFFF;
-      box-shadow: 0 4px 10px rgba(213, 0, 28, 0.25);
-    }
-
-    .stamp-slot.stamped.milestone {
-      background: var(--black);
-      border-color: var(--black);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      border: 2.5px solid var(--red);
+      background: #ffffff;
+      box-shadow: 0 4px 10px rgba(217, 4, 41, 0.14);
     }
 
     .stamp-num {
-      font-size: 0.88rem;
-      font-weight: 900;
+      font-size: 14px;
+      font-weight: 800;
+      color: #9ca3af;
+    }
+
+    .stamp-slot.milestone .stamp-num {
+      color: var(--red);
+      font-size: 13px;
     }
 
     .stamp-tag {
-      font-size: 0.62rem;
+      font-size: 8.5px;
       font-weight: 800;
-      text-transform: uppercase;
-      margin-top: 2px;
-      padding: 1px 4px;
-      border-radius: 4px;
-    }
-
-    .stamp-slot:not(.stamped) .stamp-tag {
-      background: #FDE68A;
-      color: #92400E;
-    }
-
-    .stamp-slot.stamped .stamp-tag {
-      background: var(--red);
-      color: #FFFFFF;
-    }
-
-    /* Detalle interactivo al tocar un sello */
-    .stamp-inspector {
-      background: #F8F8F8;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 13px;
-      font-size: 0.83rem;
-      color: #222;
-      margin-bottom: 14px;
-      line-height: 1.35;
-    }
-
-    .stamp-inspector strong {
       color: var(--red);
+      text-transform: uppercase;
+      margin-top: 1px;
+      line-height: 1;
     }
 
-    .client-actions {
+    .stamp-check-num {
+      position: absolute;
+      bottom: -6px;
+      background: var(--black);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 99px;
+    }
+
+    /* ALERTA DE BENEFICIO ACTIVO */
+    .reward-banner {
+      background: var(--red-soft);
+      border: 1.5px solid rgba(217, 4, 41, 0.3);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .reward-banner-text strong {
+      display: block;
+      font-size: 14px;
+      color: var(--red-dark);
+    }
+
+    .reward-banner-text span {
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    .actions-stack {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      margin-top: 6px;
+      gap: 10px;
     }
 
-    .link-subtle {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 0.78rem;
-      font-weight: 600;
-      text-decoration: underline;
-      cursor: pointer;
-      margin-top: 6px;
-      align-self: center;
-    }
-
-    /* Panel Admin (oculto para clientes) */
-    .admin-header-bar {
+    .footer-links {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-top: 6px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
     }
 
-    .admin-badge {
-      background: var(--red);
-      color: #fff;
-      font-size: 0.72rem;
+    .text-link {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* MODAL REGLAS / PIN */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 22px 20px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-box h3 {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .rules-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13.5px;
+      color: #374151;
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    .rules-list li {
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .rules-list li::before {
+      content: "•";
+      color: var(--red);
       font-weight: 900;
-      padding: 4px 10px;
-      border-radius: 999px;
-      text-transform: uppercase;
+      position: absolute;
+      left: 0;
     }
 
-    .admin-client-card {
+    /* PANEL ADMIN */
+    .input-field {
+      width: 100%;
+      padding: 12px 14px;
       border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .input-field:focus {
+      border-color: var(--red);
+    }
+
+    .admin-client-item {
+      border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 14px;
-      margin-top: 12px;
-      background: #FAFAFA;
+      padding: 13px;
+      margin-bottom: 10px;
+      background: #fafafa;
     }
 
     .admin-client-top {
@@ -484,272 +483,237 @@
       margin-bottom: 10px;
     }
 
-    .admin-btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .redeem-chip-row {
+    .admin-client-actions {
       display: flex;
-      gap: 6px;
+      gap: 8px;
       flex-wrap: wrap;
-      margin-top: 8px;
     }
 
-    .redeem-chip {
-      font-size: 0.75rem;
-      font-weight: 800;
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--red);
-      background: #FFF1F3;
-      color: var(--red);
-      cursor: pointer;
-    }
-
-    .redeem-chip.used {
-      background: #E5E5E5;
-      border-color: #CCCCCC;
-      color: #666666;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--black);
-      color: #FFFFFF;
-      padding: 11px 18px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      z-index: 999;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s;
-    }
-
-    .toast.show {
-      opacity: 1;
+    .status-msg {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 13px;
+      line-height: 1.4;
+      margin-bottom: 12px;
     }
   </style>
 </head>
 <body>
   <div class="app-container">
-    <!-- Encabezado de marca -->
-    <header class="brand-header">
-      <div class="brand-left">
-        <div class="logo-trigger" id="logoSecretTrigger" title="RVR Studio">
-          <svg width="28" height="28" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 10H36C44.8366 10 52 17.1634 52 26C52 33.1 47.37 39.12 40.95 41.22L52 54H39.5L29.8 42H22V54H12V10ZM22 19V33H35.5C39.6421 33 43 29.866 43 26C43 22.134 39.6421 19 35.5 19H22Z" fill="#FFFFFF"/>
-            <path d="M10 48L54 14" stroke="#D5001C" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- ENCABEZADO FIJO RVR STUDIO (SIN CLUB 14) -->
+    <header class="header-card">
+      <div class="header-left">
+        <div class="brand-logo" id="logo-trigger" title="RVR Studio">
+          <svg width="26" height="26" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M11 32V8H22.5C27.2 8 30 10.6 30 14.8C30 18.1 28.1 20.4 24.9 21.2L30.5 32H24.6L19.7 21.8H16.2V32H11ZM16.2 17.5H21.8C23.8 17.5 24.9 16.5 24.9 14.8C24.9 13.1 23.8 12.2 21.8 12.2H16.2V17.5Z" fill="white"/>
+            <line x1="7" y1="29" x2="33" y2="11" stroke="#D90429" stroke-width="3.6" stroke-linecap="round"/>
           </svg>
         </div>
-        <div class="brand-title">
-          <h1>RVR Studio</h1>
-          <p>Tarjeta de Fidelidad</p>
+        <div>
+          <div class="brand-title">RVR STUDIO</div>
+          <div class="brand-subtitle">Tarjeta de Fidelidad</div>
         </div>
       </div>
-      <span class="badge-14">CLUB 14</span>
+      <div class="river-sash"></div>
     </header>
 
-    <!-- 1. PANTALLA INGRESO CLIENTE (solo código personal, cero lista de otros clientes) -->
-    <section id="clientLoginView" class="card login-box hidden">
-      <h2>Ingresá a tu tarjeta</h2>
-      <p>Escribí el código personal que te pasamos en la barbería para ver tus sellos y descuentos.</p>
-      <div class="input-group">
-        <input type="text" id="clientCodeInput" placeholder="Ej: RVR-101" autocomplete="off" autocapitalize="characters" />
-        <button class="btn btn-primary" id="btnOpenClientCard">Ver mi tarjeta</button>
+    <!-- MENSAJE DE ESTADO / ERROR (SI HACE FALTA) -->
+    <div id="status-banner" class="status-msg hidden"></div>
+
+    <!-- 1. PANTALLA DE LOGIN (VISIBLE POR DEFECTO, NUNCA QUEDA EN BLANCO) -->
+    <section id="login-screen" class="card login-box">
+      <h1>Sumá cortes, ganá premios</h1>
+      <p>Ingresá con tu cuenta de Google para ver tu tarjeta personal de <strong>RVR Studio</strong> y acumular tus visitas.</p>
+
+      <div class="benefits-strip">
+        <div class="benefit-pill">
+          <strong>20% OFF</strong>
+          <span>3° corte</span>
+        </div>
+        <div class="benefit-pill">
+          <strong>50% OFF</strong>
+          <span>7° corte</span>
+        </div>
+        <div class="benefit-pill">
+          <strong>GRATIS</strong>
+          <span>10° corte</span>
+        </div>
       </div>
-      <div id="clientLoginError" class="error-msg hidden"></div>
+
+      <button id="btn-google-login" class="btn btn-google" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24">
+          <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/>
+          <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.8z"/>
+          <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.4 7.4 24 12 24z"/>
+        </svg>
+        Entrar con Google
+      </button>
     </section>
 
-    <!-- 2. PANTALLA TARJETA DEL CLIENTE (solo Mis sellos, 100% privada) -->
-    <section id="clientCardView" class="card hidden">
+    <!-- 2. PANTALLA DEL CLIENTE (SOLO SU PROPIA TARJETA + MIS SELLOS) -->
+    <section id="client-screen" class="card hidden">
       <div class="client-top">
-        <div>
-          <div class="client-name" id="displayClientName">Cliente</div>
-          <span class="client-code-pill" id="displayClientCode">RVR-000</span>
+        <div class="client-greeting">
+          <span>Tu tarjeta personal</span>
+          <h2 id="client-name">Cliente</h2>
         </div>
-        <div class="cuts-counter">
-          <span id="displayCutsCount">0/10</span>
-          <small>Cortes</small>
+        <div class="client-code-badge" id="client-code">RVR-000</div>
+      </div>
+
+      <div class="progress-header">
+        <span>Progreso actual</span>
+        <strong id="progress-text">0 de 10 cortes</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <!-- BANNER DE PREMIO DISPONIBLE -->
+      <div id="reward-banner" class="reward-banner hidden">
+        <div class="reward-banner-text">
+          <strong id="reward-title">¡Tenés un beneficio disponible!</strong>
+          <span id="reward-desc">Mostrale esta pantalla a Ezequiel en el local.</span>
         </div>
       </div>
 
-      <div class="progress-wrap">
-        <div class="progress-bar" id="cutsProgressBar"></div>
-      </div>
-      <div class="next-goal-text" id="nextGoalText">Cargando progreso...</div>
+      <div class="section-label">Mis sellos</div>
+      <div class="stamps-grid" id="stamps-grid"></div>
 
-      <!-- Aviso si tiene un descuento disponible -->
-      <div id="activeRewardBanner" class="reward-alert hidden">
-        <div class="reward-alert-text">
-          <strong id="activeRewardTitle">¡Tenés un beneficio listo!</strong>
-          <span id="activeRewardDesc">Mostrá esta pantalla al pagar tu corte.</span>
-        </div>
-      </div>
-
-      <!-- Sección única: Mis sellos -->
-      <div class="my-stamps-header">
-        <span class="my-stamps-dot"></span>
-        <span>Mis sellos</span>
+      <div class="actions-stack">
+        <a id="btn-whatsapp" href="#" target="_blank" rel="noopener" class="btn btn-red" style="text-decoration:none;">
+          Reservar próximo corte
+        </a>
+        <button id="btn-open-rules" class="btn btn-outline" type="button">
+          Ver reglas de la tarjeta
+        </button>
       </div>
 
-      <!-- Grilla interactiva de 10 sellos -->
-      <div class="stamps-grid" id="stampsGrid"></div>
-
-      <!-- Caja interactiva de detalle al tocar cualquier sello -->
-      <div class="stamp-inspector" id="stampInspector">
-        Tocá cualquier casillero de arriba para ver el detalle de cada corte y sus descuentos.
-      </div>
-
-      <div class="client-actions">
-        <button class="btn btn-dark" id="btnBookTurn">Reservar próximo corte</button>
-        <button class="link-subtle" id="btnSwitchClient">Cambiar de código personal</button>
+      <div class="footer-links">
+        <button id="btn-logout" class="text-link" type="button">Cerrar sesión</button>
+        <span style="font-size: 12px; color: #9ca3af;">Campana, Bs. As.</span>
       </div>
     </section>
 
-    <!-- 3. PANTALLA LOGIN ADMIN (solo accesible vía ?admin=1 o 5 toques al logo) -->
-    <section id="adminAuthView" class="card login-box hidden">
-      <div class="admin-header-bar">
-        <h2>Acceso Administración</h2>
-        <span class="admin-badge">Solo Jefe</span>
-      </div>
-      <p id="adminAuthSubtitle">Iniciá sesión con tu cuenta de Google autorizada y tu PIN de seguridad.</p>
-
-      <div id="googleStepBox" class="input-group">
-        <button class="btn btn-dark" id="btnAdminGoogleLogin">Continuar con Google</button>
-        <button class="btn btn-outline btn-sm" id="btnBackToClientFromAuth">Volver a vista cliente</button>
+    <!-- 3. PANEL DE ADMINISTRADOR (SOLO CON PIN) -->
+    <section id="admin-screen" class="card hidden">
+      <div class="client-top">
+        <div class="client-greeting">
+          <span>Modo Barbero</span>
+          <h2>Panel RVR Studio</h2>
+        </div>
+        <button id="btn-exit-admin" class="btn btn-outline btn-sm" type="button">Salir</button>
       </div>
 
-      <div id="pinStepBox" class="input-group hidden" style="margin-top: 12px;">
-        <p id="adminEmailLabel" style="margin-bottom: 4px; font-weight: 700; color: #111;"></p>
-        <input type="password" id="adminPinInput" inputmode="numeric" maxlength="4" placeholder="PIN de 4 dígitos" />
-        <button class="btn btn-primary" id="btnVerifyPin">Entrar al panel</button>
-      </div>
+      <input type="text" id="admin-search" class="input-field" placeholder="Buscar cliente por nombre o código RVR..." />
 
-      <div id="adminAuthError" class="error-msg hidden"></div>
+      <div id="admin-clients-list"></div>
     </section>
 
-    <!-- 4. PANEL DE ADMINISTRACIÓN (protegido) -->
-    <section id="adminPanelView" class="card hidden">
-      <div class="admin-header-bar">
-        <div>
-          <h2 style="font-size: 1.15rem; font-weight: 900;">Panel RVR Studio</h2>
-          <small style="color: var(--muted); font-weight: 600;">Gestión privada de clientes</small>
-        </div>
-        <button class="btn btn-outline btn-sm" style="width: auto;" id="btnAdminLogout">Salir</button>
-      </div>
-
-      <!-- Alta de nuevo cliente -->
-      <div style="background: #F8F8F8; padding: 14px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 16px;">
-        <div style="font-size: 0.82rem; font-weight: 800; text-transform: uppercase; margin-bottom: 8px; color: var(--red);">+ Nuevo Cliente</div>
-        <div class="input-group">
-          <input type="text" id="newClientName" placeholder="Nombre y apellido (ej: Mateo Pérez)" />
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-            <input type="text" id="newClientCode" placeholder="Código (ej: RVR-101)" autocapitalize="characters" />
-            <input type="tel" id="newClientPhone" placeholder="WhatsApp (opcional)" />
-          </div>
-          <button class="btn btn-primary btn-sm" id="btnCreateClient">Crear tarjeta</button>
-        </div>
-      </div>
-
-      <!-- Buscador interno solo para el jefe -->
-      <input type="search" id="adminSearchInput" placeholder="Buscar cliente por nombre o código..." />
-      <div id="adminClientsList"></div>
-    </section>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <!-- MODAL REGLAS -->
+  <div id="rules-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3>Reglas de Fidelidad</h3>
+      <ul class="rules-list">
+        <li>Cada corte realizado en <strong>RVR Studio</strong> suma <strong>1 sello</strong> en tu tarjeta personal.</li>
+        <li>Al llegar al <strong>3° corte</strong> obtenés un <strong>20% de descuento</strong>.</li>
+        <li>Al llegar al <strong>7° corte</strong> obtenés un <strong>50% de descuento</strong>.</li>
+        <li>Al completar los <strong>10 cortes</strong>, tu <strong>10° corte es 100% GRATIS</strong>.</li>
+        <li>Los beneficios son personales, intransferibles y no acumulables con otras promociones.</li>
+        <li>Una vez canjeado el 10° corte gratis, tu tarjeta se reinicia para volver a sumar.</li>
+      </ul>
+      <button id="btn-close-rules" class="btn btn-google" type="button">Entendido</button>
+    </div>
+  </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      updateDoc,
-      deleteDoc,
-      collection,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+  <!-- MODAL PIN DE ADMIN -->
+  <div id="pin-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3>Acceso del Barbero</h3>
+      <p style="font-size: 13.5px; color: var(--muted); margin-bottom: 14px;">Ingresá tu PIN de 4 dígitos para administrar los sellos.</p>
+      <input type="password" id="pin-input" class="input-field" maxlength="4" inputmode="numeric" placeholder="••••" />
+      <div style="display: flex; gap: 10px;">
+        <button id="btn-cancel-pin" class="btn btn-outline" type="button">Cancelar</button>
+        <button id="btn-confirm-pin" class="btn btn-red" type="button">Entrar</button>
+      </div>
+    </div>
+  </div>
 
-    // Configuración de tu proyecto Firebase rvr-studio-b6e0d
+  <!-- FIREBASE SDK COMPAT (ESTABLE EN NAVEGADORES MÓVILES) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <script>
+    // =========================================================
+    // 1. CONFIGURACIÓN RÁPIDA (EDITÁ ESTOS 2 DATOS SI QUERÉS)
+    // =========================================================
+    const WHATSAPP_BARBERIA = "5493489660210"; // Poné acá tu número con 549 + característica sin 0 + número sin 15
+    const ADMIN_PIN = "1901";                  // PIN de 4 dígitos para entrar al panel del barbero
+    const COLECCION_FIRESTORE = "rvr-studio-fidelizacion";
+
     const firebaseConfig = {
       apiKey: "AIzaSyACAfmIFjB0T13FC-ZBOyMNUukAD5PnE7U",
       authDomain: "rvr-studio-b6e0d.firebaseapp.com",
       projectId: "rvr-studio-b6e0d",
       storageBucket: "rvr-studio-b6e0d.firebasestorage.app",
       messagingSenderId: "252938942067",
-      appId: "1:252938942067:web:ce8768b145b6d575cd5c06"
+      appId: "1:252938942067:web:ce8768b145b6d575cd5c06",
+      measurementId: "G-W4HM93SCW3"
     };
 
-    // Opcional: poné tu número de WhatsApp con 549 adelante para el botón de turnos del cliente
-    const WHATSAPP_BARBERIA = "";
+    // =========================================================
+    // 2. UTILIDADES DE INTERFAZ (NUNCA SE ROMPEN SI FALTA ALGO)
+    // =========================================================
+    const $ = (id) => document.getElementById(id);
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const provider = new GoogleAuthProvider();
-
-    // Elementos DOM
-    const views = {
-      clientLogin: document.getElementById("clientLoginView"),
-      clientCard: document.getElementById("clientCardView"),
-      adminAuth: document.getElementById("adminAuthView"),
-      adminPanel: document.getElementById("adminPanelView")
-    };
-
-    let currentClientData = null;
-    let clientUnsubscribe = null;
-    let adminClientsUnsubscribe = null;
-    let allAdminClients = [];
-    let adminConfigCache = null;
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2600);
+    function showStatus(msg) {
+      const el = $("status-banner");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("hidden");
     }
 
-    function switchView(viewName) {
-      Object.values(views).forEach((el) => el.classList.add("hidden"));
-      views[viewName].classList.remove("hidden");
+    function hideStatus() {
+      const el = $("status-banner");
+      if (el) el.classList.add("hidden");
     }
 
-    function normalizeCode(raw) {
-      return (raw || "").trim().toUpperCase().replace(/\s+/g, "-");
+    function showScreen(screenId) {
+      ["login-screen", "client-screen", "admin-screen"].forEach((id) => {
+        const el = $(id);
+        if (el) {
+          if (id === screenId) el.classList.remove("hidden");
+          else el.classList.add("hidden");
+        }
+      });
     }
 
-    function getBaseAppUrl() {
-      return window.location.origin + window.location.pathname;
+    function getStampLogoSVG() {
+      return `
+        <div style="width:28px;height:28px;border-radius:8px;background:#0f0f10;display:flex;align-items:center;justify-content:center;">
+          <svg width="17" height="17" viewBox="0 0 40 40" fill="none">
+            <path d="M11 32V8H22.5C27.2 8 30 10.6 30 14.8C30 18.1 28.1 20.4 24.9 21.2L30.5 32H24.6L19.7 21.8H16.2V32H11ZM16.2 17.5H21.8C23.8 17.5 24.9 16.5 24.9 14.8C24.9 13.1 23.8 12.2 21.8 12.2H16.2V17.5Z" fill="white"/>
+            <line x1="7" y1="29" x2="33" y2="11" stroke="#D90429" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+      `;
     }
 
-    // Gesto secreto: 5 toques rápidos al logo abren acceso admin (sin cartel visible)
-    let logoTapCount = 0;
-    let logoTapTimer = null;
-    document.getElementById("logoSecretTrigger").addEventListener("click", () => {
-      logoTapCount++;
-      clearTimeout(logoTapTimer);
-      logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 1500);
-      if (logoTapCount >= 5) {
-        logoTapCount = 0;
-        openAdminGate();
-      }
-    });
+    // =========================================================
+    // 3. RENDER DE SELLOS DEL CLIENTE
+    // =========================================================
+    function renderClientCard(data) {
+      const cortes = Math.max(0, Math.min(10, Number(data.cortes || data.sellos || 0)));
+      const nombre = data.nombre || "Cliente RVR";
+      const codigo = data.codigo || "RVR-001";
 
-    // Inicialización según URL
-   
+      if ($("client-name")) $("client-name").textContent = nombre;
+      if ($("client-code")) $("client-code").textContent = codigo;
+      if ($("progres
